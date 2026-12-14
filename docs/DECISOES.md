@@ -73,3 +73,12 @@ O planejamento citava `supabase/config.toml`. A CLI 3.6.0 gera `supabase/config.
 ### D-13 — Pastas criadas só quando usadas
 
 A estrutura aprovada (seção 3 do planejamento, com `features/`, `components/shared/`, `lib/supabase/`, `types/`, `supabase/migrations/`, `supabase/functions/` e `supabase/tests/`) não foi alterada. As pastas serão criadas na fase que as usa, para não deixar diretórios vazios nem antecipar funcionalidades.
+
+### D-14 — Varredura de segredos com Gitleaks no GitHub Actions (aprovada em 14/12/2026)
+
+O GitHub Secret Protection (varredura de segredos e bloqueio de push em repositório privado) não está disponível no plano da conta. O responsável pelo projeto aprovou a alternativa: Gitleaks 8.30.1, executado pelo workflow `.github/workflows/secret-scan.yml` em todo push e pull request, varrendo todo o histórico.
+
+- O binário é baixado do release oficial com versão fixa e checksum SHA-256 verificado. Não há dependência npm nova.
+- `actions/checkout` está fixado por commit (v7.0.1) e não guarda credenciais.
+- `--redact` impede que um segredo encontrado apareça no log.
+- Limite conhecido: o Gitleaks avisa (a verificação falha), mas não impede o push. Se um segredo vazar, a chave deve ser revogada e trocada no serviço de origem, além de removida do código.

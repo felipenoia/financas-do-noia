@@ -34,7 +34,7 @@
 | `.env.example` e `.gitignore`                           | Concluído                                                       |
 | `docs/` (ARQUITETURA, DECISOES, STATUS)                 | Concluído                                                       |
 | Repositório GitHub privado                              | Concluído: felipenoia/financas-do-noia, privado, código enviado |
-| Varredura de segredos e bloqueio de push no GitHub      | **Pendente** (verificar no GitHub; ver abaixo)                  |
+| Varredura de segredos                                   | Concluído: Gitleaks no GitHub Actions (D-14)                    |
 | Verificação das chaves JWT do projeto Supabase na nuvem | **Pendente** (depende de você)                                  |
 
 ## Versões instaladas
@@ -85,10 +85,10 @@ Supabase local: PostgreSQL 17.12.
 
 ## Pendências que dependem de você
 
-1. Verificar a varredura de segredos no repositório. O ambiente do Claude não tem permissão para alterar configurações do repositório. Pela documentação do GitHub, em repositórios privados de contas pessoais esse recurso faz parte do GitHub Secret Protection, que é pago (planos Team e Enterprise). O bloqueio de push gratuito ("push protection for users") cobre apenas repositórios públicos.
-2. Criar o projeto Supabase de desenvolvimento e informar se Project Settings → JWT Keys mostra chaves assimétricas (ECC/RSA) ou apenas a Legacy HS256.
+1. Criar o projeto Supabase de desenvolvimento e informar se Project Settings → JWT Keys mostra chaves assimétricas (ECC/RSA) ou apenas a Legacy HS256.
 
 ## Pendências técnicas registradas
 
+- Recomendado ativar Dependency graph e Dependabot alerts no repositório (gratuito, feito por você no GitHub).
 - Reavaliar `cacheComponents` com páginas autenticadas (Fase 4, D-08).
 - Decisões T1, T3 e T4 e pendências P1 a P8 (ver DECISOES.md e o planejamento).

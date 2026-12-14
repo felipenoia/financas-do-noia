@@ -112,7 +112,7 @@ Supabase local: PostgreSQL 17.12.
 
 ## Pendências que dependem de você
 
-Nenhuma. Aguardando aprovação da Fase 3 para iniciar a Fase 4.
+Nenhuma. Aguardando autorização para iniciar a Fase 4.
 
 ## Pendências técnicas registradas
 

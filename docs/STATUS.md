@@ -22,19 +22,20 @@
 
 ## Fase 2 — itens
 
-| Item                                                    | Status                            |
-| ------------------------------------------------------- | --------------------------------- |
-| Next.js + TypeScript estrito                            | Concluído                         |
-| Tailwind CSS + shadcn/ui                                | Concluído                         |
-| ESLint (com regras de F3) + Prettier                    | Concluído                         |
-| Vitest                                                  | Concluído                         |
-| Playwright                                              | Concluído                         |
-| Supabase CLI local                                      | Concluído (verificado com Docker) |
-| Versões exatas + lock versionado                        | Concluído                         |
-| `.env.example` e `.gitignore`                           | Concluído                         |
-| `docs/` (ARQUITETURA, DECISOES, STATUS)                 | Concluído                         |
-| Repositório GitHub privado com varredura de segredos    | **Pendente** (depende de você)    |
-| Verificação das chaves JWT do projeto Supabase na nuvem | **Pendente** (depende de você)    |
+| Item                                                    | Status                                                          |
+| ------------------------------------------------------- | --------------------------------------------------------------- |
+| Next.js + TypeScript estrito                            | Concluído                                                       |
+| Tailwind CSS + shadcn/ui                                | Concluído                                                       |
+| ESLint (com regras de F3) + Prettier                    | Concluído                                                       |
+| Vitest                                                  | Concluído                                                       |
+| Playwright                                              | Concluído                                                       |
+| Supabase CLI local                                      | Concluído (verificado com Docker)                               |
+| Versões exatas + lock versionado                        | Concluído                                                       |
+| `.env.example` e `.gitignore`                           | Concluído                                                       |
+| `docs/` (ARQUITETURA, DECISOES, STATUS)                 | Concluído                                                       |
+| Repositório GitHub privado                              | Concluído: felipenoia/financas-do-noia, privado, código enviado |
+| Varredura de segredos e bloqueio de push no GitHub      | **Pendente** (verificar no GitHub; ver abaixo)                  |
+| Verificação das chaves JWT do projeto Supabase na nuvem | **Pendente** (depende de você)                                  |
 
 ## Versões instaladas
 
@@ -84,7 +85,7 @@ Supabase local: PostgreSQL 17.12.
 
 ## Pendências que dependem de você
 
-1. Conectar o GitHub e responder quem cria o repositório privado. Depois disso: publicar o código e ativar a varredura de segredos e o bloqueio de push.
+1. Verificar a varredura de segredos no repositório. O ambiente do Claude não tem permissão para alterar configurações do repositório. Pela documentação do GitHub, em repositórios privados de contas pessoais esse recurso faz parte do GitHub Secret Protection, que é pago (planos Team e Enterprise). O bloqueio de push gratuito ("push protection for users") cobre apenas repositórios públicos.
 2. Criar o projeto Supabase de desenvolvimento e informar se Project Settings → JWT Keys mostra chaves assimétricas (ECC/RSA) ou apenas a Legacy HS256.
 
 ## Pendências técnicas registradas

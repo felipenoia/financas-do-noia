@@ -1,24 +1,51 @@
 # Status do projeto — Finanças do Noia
 
-Última atualização: 14/12/2026 (entrega da Fase 2).
+Última atualização: 14/12/2026 (entrega da Fase 3).
 
 ## Fases
 
-| Fase | Nome                                  | Status                                        |
-| ---- | ------------------------------------- | --------------------------------------------- |
-| 1    | Planejamento e arquitetura            | Concluída e aprovada                          |
-| 2    | Configuração do projeto               | Concluída, aguardando aprovação para a Fase 3 |
-| 3    | Identidade visual e layout responsivo | Não iniciada                                  |
-| 4    | Banco de dados e autenticação         | Não iniciada                                  |
-| 5    | Dashboard                             | Não iniciada                                  |
-| 6    | Receitas e despesas                   | Não iniciada                                  |
-| 7    | Contas bancárias                      | Não iniciada                                  |
-| 8    | Importação OFX e CSV                  | Não iniciada                                  |
-| 9    | Relatórios e gráficos                 | Não iniciada                                  |
-| 10   | Cartões de crédito                    | Não iniciada                                  |
-| 11   | Metas financeiras                     | Não iniciada                                  |
-| 12   | Testes de segurança e funcionamento   | Não iniciada                                  |
-| 13   | Publicação e configuração de produção | Não iniciada                                  |
+| Fase | Nome                                  | Status                         |
+| ---- | ------------------------------------- | ------------------------------ |
+| 1    | Planejamento e arquitetura            | Concluída e aprovada           |
+| 2    | Configuração do projeto               | Concluída e aprovada           |
+| 3    | Identidade visual e layout responsivo | Entregue, aguardando aprovação |
+| 4    | Banco de dados e autenticação         | Não iniciada                   |
+| 5    | Dashboard                             | Não iniciada                   |
+| 6    | Receitas e despesas                   | Não iniciada                   |
+| 7    | Contas bancárias                      | Não iniciada                   |
+| 8    | Importação OFX e CSV                  | Não iniciada                   |
+| 9    | Relatórios e gráficos                 | Não iniciada                   |
+| 10   | Cartões de crédito                    | Não iniciada                   |
+| 11   | Metas financeiras                     | Não iniciada                   |
+| 12   | Testes de segurança e funcionamento   | Não iniciada                   |
+| 13   | Publicação e configuração de produção | Não iniciada                   |
+
+## Fase 3 — itens
+
+| Item                                                          | Status                        |
+| ------------------------------------------------------------- | ----------------------------- |
+| Tema escuro com a paleta oficial (variáveis CSS)              | Concluído                     |
+| Texto escuro nos botões verdes (T4)                           | Concluído                     |
+| Tipografia (Geist, algarismos tabulares)                      | Concluído                     |
+| Barra lateral (computador e tablet)                           | Concluído                     |
+| Barra inferior com "+" e menu "Mais" (P8)                     | Concluído                     |
+| Rotas da área logada com estados vazios explicativos          | Concluído                     |
+| Página 404 e esqueleto de carregamento                        | Concluído                     |
+| Componentes compartilhados: PageHeader, EmptyState, MoneyText | Concluído                     |
+| Layout revisado em 375, 768 e 1440 px                         | Concluído (testes e capturas) |
+
+### Validações da Fase 3 (14/12/2026)
+
+| Validação            | Resultado                                                            |
+| -------------------- | -------------------------------------------------------------------- |
+| Instalação limpa     | OK, 0 vulnerabilidades, nenhuma dependência nova                     |
+| Tipos                | OK, 0 erros                                                          |
+| Lint                 | OK, 0 erros e 0 avisos                                               |
+| Formatação           | OK                                                                   |
+| Testes unitários     | OK, 10 de 10 (dinheiro, navegação, utilitários)                      |
+| Build de produção    | OK, 10 rotas estáticas                                               |
+| Testes ponta a ponta | OK, 16 de 16                                                         |
+| Responsividade       | 8 rotas × 3 larguras sem rolagem horizontal; fundo #101311 conferido |
 
 ## Fase 2 — itens
 
@@ -85,11 +112,13 @@ Supabase local: PostgreSQL 17.12.
 
 ## Pendências que dependem de você
 
-Nenhuma para a Fase 2. Aguardando aprovação para iniciar a Fase 3.
+Nenhuma. Aguardando aprovação da Fase 3 para iniciar a Fase 4.
 
 ## Pendências técnicas registradas
 
 - Recomendado ativar Dependency graph e Dependabot alerts no repositório (gratuito, feito por você no GitHub).
 - Na Fase 4, quando nenhum código depender mais dela, revogar a chave legada HS256 do projeto Supabase.
+- Ativar o lançamento rápido (folha do "+") na Fase 6.
+- Proteger as rotas da área logada e levar `/` ao login na Fase 4.
 - Reavaliar `cacheComponents` com páginas autenticadas (Fase 4, D-08).
 - Decisões T1, T3 e T4 e pendências P1 a P8 (ver DECISOES.md e o planejamento).

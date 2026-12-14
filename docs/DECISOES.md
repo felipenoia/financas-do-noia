@@ -86,3 +86,47 @@ O GitHub Secret Protection (varredura de segredos e bloqueio de push em reposit�
 ### D-15 — Assinatura JWT do Supabase (verificada em 14/12/2026)
 
 O projeto Supabase de desenvolvimento tem a chave **ECC (P-256) como Current key**. A chave legada HS256 (Shared Secret) também aparece na lista. Isso atende ao planejamento: os tokens são assinados com chave assimétrica, e o `getClaims()` pode validá-los pela chave pública (JWKS), sem consultar o servidor de autenticação a cada requisição. O Supabase local também assina com ES256. Na Fase 4, quando nenhum código depender mais dela, a chave legada HS256 deve ser revogada.
+
+## Decisões da Fase 3 (14/12/2026)
+
+### P8 — Navegação no celular (aprovada em 14/12/2026)
+
+Barra inferior com Painel, Movimentações, botão central "+" (lançamento rápido), Cartões e menu "Mais". O menu "Mais" contém Contas, Relatórios, Metas, Importar extrato e Configurações. A lista vive em um único arquivo (`components/layout/nav-items.ts`), usado pela barra lateral e pela barra inferior, e um teste unitário garante que ela segue esta decisão.
+
+### T4 — Texto dos botões verdes (aprovada em 14/12/2026)
+
+Texto escuro `#101311` sobre fundo verde `#16A36A` (contraste 5,8:1, acima do mínimo WCAG de 4,5:1). Aplicado pela variável `--primary-foreground`.
+
+### D-16 — Tema implementado como variáveis CSS
+
+A paleta oficial fica em variáveis `--palette-*` no `:root` de `app/globals.css`, e os tokens do shadcn/ui (`--background`, `--primary`, `--card` etc.) apontam para elas. O tema escuro é o padrão (`class="dark"` e `color-scheme: dark`). Um tema claro futuro será outro conjunto dessas variáveis. Também foram criados os tokens `income` (verde claro) e `expense` (#F18B8B), usados como `text-income` e `text-expense`.
+
+### D-17 — Um tom derivado fora da paleta
+
+As superfícies de hover, seleção e fundo secundário usam `#223029`, um tom entre o fundo dos cartões (#19231D) e a borda (#303B33). A paleta não tem uma cor para esse papel, e usar o próprio cartão não daria contraste suficiente para indicar seleção.
+
+### D-18 — Tipografia Geist mantida
+
+A fonte Geist (sans e mono, via `next/font`) foi mantida como tipografia definitiva: é moderna, legível em telas pequenas e tem algarismos tabulares, usados nos valores financeiros (`tabular-nums`).
+
+### D-19 — Layout responsivo em três faixas
+
+- Até 767 px (celular): barra superior com a marca e barra inferior de navegação.
+- De 768 a 1023 px (tablet): barra lateral compacta, só com ícones (com nome acessível e dica ao passar o mouse).
+- A partir de 1024 px (computador): barra lateral completa e botão "Novo lançamento" no topo.
+
+### D-20 — Páginas provisórias e lançamento rápido
+
+Cada rota da área logada mostra um estado vazio "Em construção" que diz o que a área vai oferecer, sem dados fictícios. O botão "+" e o "Novo lançamento" abrem a folha de lançamento, que informa que o registro chega na etapa de receitas e despesas. Nenhum valor é gravado ou simulado. A raiz `/` redireciona para `/painel`; na Fase 4, quem não estiver logado irá para o login.
+
+### D-21 — Componentes compartilhados criados agora e adiados
+
+Criados na Fase 3: `PageHeader`, `EmptyState`, `MoneyText` (com `lib/money.ts`, que formata centavos sem ponto flutuante) e os componentes `Sheet` e `Skeleton` do shadcn/ui (sem dependências novas). Adiados para a fase que os usa, para não criar código sem uso: `MoneyInput` e `DatePicker` (formulários, Fase 6), `ConfirmDialog` (primeira exclusão, Fase 6) e o aviso flutuante de sucesso e erro (primeira ação, Fase 4).
+
+### D-22 — `target` do TypeScript em ES2022
+
+O `target` passou de ES2017 para ES2022 para permitir literais `BigInt` (formatação exata de centavos). Como o projeto usa `noEmit` e o código é compilado pelo Next.js (SWC), isso afeta só a verificação de tipos. Os navegadores suportados pelo Next.js 16 já têm `BigInt`.
+
+### D-23 — Pasta `components/layout/`
+
+Os componentes do esqueleto da área logada (barra lateral, barra inferior, topo, marca e lista de destinos) ficam em `components/layout/`, separados dos componentes reutilizáveis de `components/shared/`.

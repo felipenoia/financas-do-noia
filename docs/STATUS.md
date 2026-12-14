@@ -4,21 +4,21 @@
 
 ## Fases
 
-| Fase | Nome                                  | Status                                          |
-| ---- | ------------------------------------- | ----------------------------------------------- |
-| 1    | Planejamento e arquitetura            | Concluída e aprovada                            |
-| 2    | Configuração do projeto               | Entregue, aguardando aprovação (ver pendências) |
-| 3    | Identidade visual e layout responsivo | Não iniciada                                    |
-| 4    | Banco de dados e autenticação         | Não iniciada                                    |
-| 5    | Dashboard                             | Não iniciada                                    |
-| 6    | Receitas e despesas                   | Não iniciada                                    |
-| 7    | Contas bancárias                      | Não iniciada                                    |
-| 8    | Importação OFX e CSV                  | Não iniciada                                    |
-| 9    | Relatórios e gráficos                 | Não iniciada                                    |
-| 10   | Cartões de crédito                    | Não iniciada                                    |
-| 11   | Metas financeiras                     | Não iniciada                                    |
-| 12   | Testes de segurança e funcionamento   | Não iniciada                                    |
-| 13   | Publicação e configuração de produção | Não iniciada                                    |
+| Fase | Nome                                  | Status                                        |
+| ---- | ------------------------------------- | --------------------------------------------- |
+| 1    | Planejamento e arquitetura            | Concluída e aprovada                          |
+| 2    | Configuração do projeto               | Concluída, aguardando aprovação para a Fase 3 |
+| 3    | Identidade visual e layout responsivo | Não iniciada                                  |
+| 4    | Banco de dados e autenticação         | Não iniciada                                  |
+| 5    | Dashboard                             | Não iniciada                                  |
+| 6    | Receitas e despesas                   | Não iniciada                                  |
+| 7    | Contas bancárias                      | Não iniciada                                  |
+| 8    | Importação OFX e CSV                  | Não iniciada                                  |
+| 9    | Relatórios e gráficos                 | Não iniciada                                  |
+| 10   | Cartões de crédito                    | Não iniciada                                  |
+| 11   | Metas financeiras                     | Não iniciada                                  |
+| 12   | Testes de segurança e funcionamento   | Não iniciada                                  |
+| 13   | Publicação e configuração de produção | Não iniciada                                  |
 
 ## Fase 2 — itens
 
@@ -35,7 +35,7 @@
 | `docs/` (ARQUITETURA, DECISOES, STATUS)                 | Concluído                                                       |
 | Repositório GitHub privado                              | Concluído: felipenoia/financas-do-noia, privado, código enviado |
 | Varredura de segredos                                   | Concluído: Gitleaks no GitHub Actions (D-14)                    |
-| Verificação das chaves JWT do projeto Supabase na nuvem | **Pendente** (depende de você)                                  |
+| Verificação das chaves JWT do projeto Supabase na nuvem | Concluído: ECC (P-256) como chave atual                         |
 
 ## Versões instaladas
 
@@ -85,10 +85,11 @@ Supabase local: PostgreSQL 17.12.
 
 ## Pendências que dependem de você
 
-1. Criar o projeto Supabase de desenvolvimento e informar se Project Settings → JWT Keys mostra chaves assimétricas (ECC/RSA) ou apenas a Legacy HS256.
+Nenhuma para a Fase 2. Aguardando aprovação para iniciar a Fase 3.
 
 ## Pendências técnicas registradas
 
 - Recomendado ativar Dependency graph e Dependabot alerts no repositório (gratuito, feito por você no GitHub).
+- Na Fase 4, quando nenhum código depender mais dela, revogar a chave legada HS256 do projeto Supabase.
 - Reavaliar `cacheComponents` com páginas autenticadas (Fase 4, D-08).
 - Decisões T1, T3 e T4 e pendências P1 a P8 (ver DECISOES.md e o planejamento).

@@ -82,3 +82,7 @@ O GitHub Secret Protection (varredura de segredos e bloqueio de push em reposit�
 - `actions/checkout` está fixado por commit (v7.0.1) e não guarda credenciais.
 - `--redact` impede que um segredo encontrado apareça no log.
 - Limite conhecido: o Gitleaks avisa (a verificação falha), mas não impede o push. Se um segredo vazar, a chave deve ser revogada e trocada no serviço de origem, além de removida do código.
+
+### D-15 — Assinatura JWT do Supabase (verificada em 14/12/2026)
+
+O projeto Supabase de desenvolvimento tem a chave **ECC (P-256) como Current key**. A chave legada HS256 (Shared Secret) também aparece na lista. Isso atende ao planejamento: os tokens são assinados com chave assimétrica, e o `getClaims()` pode validá-los pela chave pública (JWKS), sem consultar o servidor de autenticação a cada requisição. O Supabase local também assina com ES256. Na Fase 4, quando nenhum código depender mais dela, a chave legada HS256 deve ser revogada.

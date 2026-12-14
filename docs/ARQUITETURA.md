@@ -38,17 +38,28 @@ O modelo está em `.env.example`. Os valores reais ficam em `.env.local` (ignora
 
 ## Estrutura de pastas
 
-Estado atual (Fase 2):
+Estado atual (Fase 3):
 
 ```
-app/                 layout.tsx, page.tsx (provisória), globals.css
-components/ui/       Componentes shadcn/ui (button.tsx, criado pelo init)
-lib/utils.ts         Função cn (classes CSS)
-public/              Arquivos estáticos (vazio)
-supabase/            config.jsonc da Supabase CLI
-tests/unit/          Testes unitários (Vitest)
-tests/e2e/           Testes ponta a ponta (Playwright)
-docs/                ARQUITETURA, DECISOES e STATUS
+app/
+  layout.tsx           Raiz: fonte, tema escuro, metadados
+  page.tsx             Redireciona para /painel
+  not-found.tsx        Página 404 em português
+  globals.css          Paleta e tokens do tema
+  (app)/               Área logada (proteção por login na Fase 4)
+    layout.tsx         Barra lateral, topo e barra inferior
+    loading.tsx        Esqueleto de carregamento
+    painel/ movimentacoes/ contas/ cartoes/ relatorios/ metas/ importar/ configuracoes/
+components/
+  layout/              Barra lateral, barra inferior, topo, marca, lista de destinos
+  shared/              PageHeader, EmptyState, MoneyText, ComingSoonPage
+  ui/                  shadcn/ui: button, sheet, skeleton
+lib/                   utils.ts (cn), money.ts (centavos → R$)
+supabase/              config.jsonc da Supabase CLI
+tests/unit/            Vitest
+tests/e2e/             Playwright (inclui layout em 375, 768 e 1440 px)
+docs/                  ARQUITETURA, DECISOES e STATUS
+.github/workflows/     Varredura de segredos (Gitleaks)
 ```
 
 Estrutura aprovada no planejamento, criada à medida que cada fase começa: código organizado por funcionalidade em `features/` (transactions, accounts, categories, cards, goals, reports, dashboard, profile, import), rotas em `app/(public)/` e `app/(app)/`, componentes reutilizáveis em `components/shared/`, cliente de servidor em `lib/supabase/server.ts`, utilitários de dinheiro e datas em `lib/`, tipos gerados em `types/database.ts`, e `supabase/migrations/`, `supabase/functions/delete-account/` e `supabase/tests/`.
@@ -78,7 +89,16 @@ Estrutura aprovada no planejamento, criada à medida que cada fase começa: cód
 
 ### TypeScript
 
-`strict: true`, mais `noUncheckedIndexedAccess`, `noImplicitOverride` e `forceConsistentCasingInFileNames`.
+`strict: true`, `target` ES2022 (D-22), mais `noUncheckedIndexedAccess`, `noImplicitOverride` e `forceConsistentCasingInFileNames`.
+
+## Tema e layout
+
+- Paleta em variáveis CSS no `:root` de `app/globals.css` (D-16). Tema escuro padrão.
+- Botões verdes com texto `#101311` (T4).
+- Valores financeiros com `MoneyText`: algarismos tabulares, receitas em verde claro e despesas em #F18B8B.
+- Layout em três faixas: celular (barra inferior), tablet (barra lateral compacta) e computador (barra lateral completa) (D-19).
+- Navegação definida em um único arquivo, `components/layout/nav-items.ts` (P8).
+- Animações respeitam `prefers-reduced-motion`.
 
 ## Configuração do Next.js
 

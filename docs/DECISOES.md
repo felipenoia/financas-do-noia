@@ -1,0 +1,75 @@
+# Registro de decisões — Finanças do Noia
+
+Cada decisão traz data, status e motivo. As decisões de negócio da Fase 1 (13 regras aprovadas na revisão final) estão no documento de planejamento:
+https://claude.ai/artifact/2m4XrgJs1t6RUdBWvg1kDb
+
+## Decisões técnicas da Fase 1
+
+| ID  | Decisão                                  | Recomendação do planejamento                  | Precisa antes da fase | Status                     |
+| --- | ---------------------------------------- | --------------------------------------------- | --------------------- | -------------------------- |
+| T1  | Onde fica a exclusão de conta            | Edge Function com a chave só no Supabase (F4) | 12                    | Pendente                   |
+| T2  | Nomes de rotas e código                  | Rotas em português, código em inglês          | 2                     | **Aprovada em 14/12/2026** |
+| T3  | Envio de arquivos de importação até 5 MB | Sem recomendação ainda; será testado antes    | 8                     | Pendente                   |
+| T4  | Cor do texto nos botões verdes           | Texto escuro `#101311`, por contraste         | 3                     | Pendente                   |
+
+As pendências de regras de negócio P1 a P8 seguem abertas, cada uma com a fase indicada no planejamento.
+
+### T2 — Convenção de idioma (aprovada em 14/12/2026)
+
+Aprovada pelo responsável do projeto com estas palavras: "Rotas, URLs e caminhos de navegação: português. Código-fonte, nomes de variáveis, funções, componentes, tabelas e propriedades: inglês."
+
+Motivo: as URLs ficam legíveis para o público brasileiro, e o código segue o padrão das bibliotecas e da documentação técnica.
+
+## Decisões da Fase 2 (14/12/2026)
+
+### D-01 — Gerenciador de pacotes: npm
+
+npm já vem com o Node e não introduz ferramenta nova. O `package-lock.json` é versionado. O `.npmrc` define `save-exact=true` (toda dependência nova entra sem `^` ou `~`) e `engine-strict=true`.
+
+### D-02 — Node.js 22 LTS
+
+`.nvmrc` com `22` e `engines.node` `>=22.12.0 <23`. `@types/node` fixado em 22.20.8 para corresponder ao runtime. Era necessário porque o Vitest 5.1.2 exige `@types/node` 22 ou 24+, e o gerador tinha instalado a linha 20.
+
+### D-03 — Versões exatas
+
+Todas as dependências estão com versão exata (sem `^` ou `~`). O `create-next-app` e o `shadcn init` instalam com `^`; as versões foram refixadas manualmente. As versões estão em STATUS.md.
+
+### D-04 — shadcn/ui com o padrão atual `base-nova`
+
+O `shadcn init` 4.24.1 usa o estilo `base-nova`, construído sobre `@base-ui/react`, e o pacote `cn` no lugar de `clsx` + `tailwind-merge`. Mantivemos o padrão oficial em vez de forçar o estilo antigo baseado em Radix, para não fugir do caminho suportado pela ferramenta. O componente `components/ui/button.tsx` foi criado pelo próprio `init` e mantido.
+
+### D-05 — Paleta de cores adiada para a Fase 3
+
+O `app/globals.css` está com os tokens neutros padrão do shadcn. A paleta do projeto (#101311, #19231D, #16A36A etc.) e o tema escuro serão aplicados na Fase 3 (identidade visual), não nesta fase.
+
+### D-06 — Bibliotecas instaladas por fase
+
+Só está instalado o que a Fase 2 usa. Estas bibliotecas previstas no planejamento serão instaladas na fase em que entram: `@supabase/supabase-js` e `@supabase/ssr` (Fase 4), `zod` e `react-hook-form` (Fases 4 e 6), `recharts` (Fase 5/9), `papaparse` (Fase 8), `date-fns` (quando necessário).
+
+### D-07 — Supabase CLI como dependência de desenvolvimento
+
+A CLI (`supabase@3.6.0`) está no `devDependencies`, com versão fixa, e roda via `npx`. Assim todos usam a mesma versão sem instalação global. Ela precisa de Docker para subir o ambiente local. A CLI sugeriu uma "nova stack local" experimental; ela não foi adotada.
+
+### D-08 — `cacheComponents` mantido como gerado
+
+O `create-next-app@16.5.1` ativa `cacheComponents: true` e `partialPrefetching: true`. Mantivemos o padrão. Na Fase 4 será conferido se as páginas autenticadas ficam dinâmicas e não são cacheadas entre usuários.
+
+### D-09 — `typecheck` roda `next typegen` antes do `tsc`
+
+Os tipos globais `LayoutProps` e `PageProps` são gerados pelo Next em `.next/`. Numa instalação limpa eles não existem, e o `tsc` falhava. O script `typecheck` agora é `next typegen && tsc --noEmit`, que é o caminho oficial do Next 16.
+
+### D-10 — Hosts liberados na rede do ambiente de desenvolvimento
+
+Para concluir a configuração foram liberados no ambiente de nuvem do Claude: `ui.shadcn.com` (registro do shadcn) e `cdn.playwright.dev` (download do navegador do Playwright). Isso afeta apenas o ambiente de desenvolvimento do Claude, não o app.
+
+### D-11 — Fonte Geist via `next/font`
+
+Mantida a fonte Geist gerada pelo `create-next-app`, agora exposta como `--font-sans`, que é a variável que o tema do shadcn espera. A escolha tipográfica definitiva pertence à Fase 3.
+
+### D-12 — Config do Supabase em `config.jsonc`
+
+O planejamento citava `supabase/config.toml`. A CLI 3.6.0 gera `supabase/config.jsonc`, que é o formato atual. Mesmo conteúdo, formato novo; nada mais muda.
+
+### D-13 — Pastas criadas só quando usadas
+
+A estrutura aprovada (seção 3 do planejamento, com `features/`, `components/shared/`, `lib/supabase/`, `types/`, `supabase/migrations/`, `supabase/functions/` e `supabase/tests/`) não foi alterada. As pastas serão criadas na fase que as usa, para não deixar diretórios vazios nem antecipar funcionalidades.

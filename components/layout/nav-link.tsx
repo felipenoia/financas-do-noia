@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { cn } from "@/lib/utils";
 import { isActivePath, type NavItem } from "./nav-items";
 
@@ -19,9 +20,26 @@ const variantClasses = {
   menu: "flex h-12 items-center gap-3 rounded-lg px-3 text-sm font-medium text-foreground transition-colors hover:bg-accent data-[active=true]:bg-accent",
 } as const;
 
-export function NavLink({ item, variant, onNavigate }: NavLinkProps) {
+/**
+ * Link de navegação com destaque da página atual. Em rotas com parâmetro
+ * dinâmico (ex.: /contas/[id]) o endereço só é conhecido na requisição; a
+ * versão sem destaque entra no HTML pré-renderizado e o destaque chega em
+ * seguida (Cache Components, Next.js 16).
+ */
+export function NavLink(props: NavLinkProps) {
+  return (
+    <Suspense fallback={<NavLinkView {...props} active={false} />}>
+      <ActiveNavLink {...props} />
+    </Suspense>
+  );
+}
+
+function ActiveNavLink(props: NavLinkProps) {
   const pathname = usePathname();
-  const active = isActivePath(pathname, item.href);
+  return <NavLinkView {...props} active={isActivePath(pathname, props.item.href)} />;
+}
+
+function NavLinkView({ item, variant, onNavigate, active }: NavLinkProps & { active: boolean }) {
   const Icon = item.icon;
 
   return (

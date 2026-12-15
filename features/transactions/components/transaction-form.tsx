@@ -1,20 +1,20 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import Link from "next/link";
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { DateField } from "@/components/shared/date-field";
 import { FormField } from "@/components/shared/form-field";
 import { FormMessage } from "@/components/shared/form-message";
+import { Segmented } from "@/components/shared/segmented";
 import { SelectField } from "@/components/shared/select-field";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { formatDate, todayIso } from "@/lib/dates";
 import { initialFormState } from "@/lib/forms/form-state";
 import { centsToInput } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { saveTransactionAction } from "../actions";
-import type { TransactionFormOptions, TransactionListItem } from "../queries";
+import { AmountField, NotesField } from "./fields";
+import type { FlowListItem, TransactionFormOptions } from "../queries";
 import type { FlowType } from "../schemas";
 
 /** Categoria usada por padrão no lançamento rápido, por tipo (P6). */
@@ -26,16 +26,29 @@ const FALLBACK_CATEGORY: Record<FlowType, string> = {
 const typeLabels: Record<FlowType, string> = { expense: "Despesa", income: "Receita" };
 
 type TransactionFormProps = {
+  /** Despesa ou receita, escolhido no seletor de tipo (EntryForm). */
+  type: FlowType;
   options: TransactionFormOptions;
   /** Movimentação a editar; sem ela, o formulário cria uma nova. */
-  initial?: TransactionListItem;
+  initial?: FlowListItem;
   /** Chamado depois de salvar com sucesso (ex.: fechar a folha de edição). */
   onSaved?: () => void;
 };
 
-export function TransactionForm({ options, initial, onSaved }: TransactionFormProps) {
+/**
+ * Inclui na lista a opção já usada pela movimentação em edição quando ela foi
+ * arquivada, para a edição não trocar a conta ou a categoria sem querer.
+ */
+function withCurrent<T extends { id: string; name: string }>(
+  list: T[],
+  current: T | undefined,
+): T[] {
+  if (!current || list.some((item) => item.id === current.id)) return list;
+  return [...list, { ...current, name: `${current.name} (arquivada)` }];
+}
+
+export function TransactionForm({ type, options, initial, onSaved }: TransactionFormProps) {
   const [state, formAction, pending] = useActionState(saveTransactionAction, initialFormState);
-  const [type, setType] = useState<FlowType>(initial?.type ?? "expense");
   const [status, setStatus] = useState<"paid" | "pending">(initial?.status ?? "paid");
   const [moreOpen, setMoreOpen] = useState(
     Boolean(
@@ -66,7 +79,22 @@ export function TransactionForm({ options, initial, onSaved }: TransactionFormPr
     }
   }, [state]);
 
-  const categories = options.categories.filter((category) => category.kind === type);
+  const categories = withCurrent(
+    options.categories.filter((category) => category.kind === type),
+    initial?.type === type
+      ? {
+          id: initial.categoryId,
+          name: initial.categoryName,
+          kind: initial.type,
+          color: initial.categoryColor,
+          isDefault: false,
+        }
+      : undefined,
+  );
+  const accounts = withCurrent(
+    options.accounts,
+    initial ? { id: initial.accountId, name: initial.accountName } : undefined,
+  );
   const defaultCategoryId =
     values?.categoryId ??
     (initial?.type === type ? initial.categoryId : undefined) ??
@@ -74,20 +102,6 @@ export function TransactionForm({ options, initial, onSaved }: TransactionFormPr
       ?.id ??
     categories[0]?.id;
   const today = todayIso();
-
-  if (options.accounts.length === 0) {
-    return (
-      <div className="flex flex-col gap-3 rounded-xl border border-dashed p-4 text-sm">
-        <p className="text-muted-foreground">
-          Para registrar receitas e despesas, cadastre primeiro uma conta (banco, poupança ou
-          carteira).
-        </p>
-        <Link href="/contas" className="font-medium text-income underline-offset-4 hover:underline">
-          Cadastrar conta
-        </Link>
-      </div>
-    );
-  }
 
   return (
     <form action={formAction} className="flex flex-col gap-4" noValidate>
@@ -102,46 +116,14 @@ export function TransactionForm({ options, initial, onSaved }: TransactionFormPr
         <FormMessage tone="success">{state.message}</FormMessage>
       ) : null}
 
-      <Segmented
-        label="Tipo"
-        value={type}
-        onChange={(value) => setType(value)}
-        options={[
-          { value: "expense", label: "Despesa", activeClass: "bg-expense/20 text-expense" },
-          { value: "income", label: "Receita", activeClass: "bg-income/15 text-income" },
-        ]}
+      <AmountField
+        ref={amountRef}
+        id={`${formId}-amount`}
+        tone={type}
+        autoFocus={!initial}
+        defaultValue={values?.amount ?? (initial ? centsToInput(initial.amountCents) : "")}
+        errors={fieldErrors?.amount}
       />
-
-      <div className="flex flex-col gap-2">
-        <Label htmlFor={`${formId}-amount`}>Valor</Label>
-        <div className="relative">
-          <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-lg text-muted-foreground">
-            R$
-          </span>
-          <input
-            ref={amountRef}
-            id={`${formId}-amount`}
-            name="amount"
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder="0,00"
-            // Valor em destaque (seção 8): o campo principal do lançamento.
-            autoFocus={!initial}
-            defaultValue={values?.amount ?? (initial ? centsToInput(initial.amountCents) : "")}
-            aria-invalid={Boolean(fieldErrors?.amount) || undefined}
-            aria-describedby={fieldErrors?.amount ? `${formId}-amount-erro` : undefined}
-            className={cn(
-              "h-14 w-full rounded-xl border border-input bg-input/30 pr-3 pl-12 text-2xl font-semibold tabular-nums outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive/50",
-              type === "expense" ? "text-expense" : "text-income",
-            )}
-          />
-        </div>
-        {fieldErrors?.amount ? (
-          <p id={`${formId}-amount-erro`} className="text-xs text-expense">
-            {fieldErrors.amount[0]}
-          </p>
-        ) : null}
-      </div>
 
       <FormField
         id={`${formId}-description`}
@@ -174,10 +156,10 @@ export function TransactionForm({ options, initial, onSaved }: TransactionFormPr
           id={`${formId}-account`}
           name="accountId"
           label="Conta"
-          defaultValue={values?.accountId ?? initial?.accountId ?? options.accounts[0]?.id}
+          defaultValue={values?.accountId ?? initial?.accountId ?? accounts[0]?.id}
           errors={fieldErrors?.accountId}
         >
-          {options.accounts.map((account) => (
+          {accounts.map((account) => (
             <option key={account.id} value={account.id}>
               {account.name}
             </option>
@@ -238,21 +220,11 @@ export function TransactionForm({ options, initial, onSaved }: TransactionFormPr
             />
           ) : null}
         </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor={`${formId}-notes`}>Observações</Label>
-          <textarea
-            id={`${formId}-notes`}
-            name="notes"
-            rows={3}
-            maxLength={500}
-            defaultValue={values?.notes ?? initial?.notes ?? ""}
-            aria-invalid={Boolean(fieldErrors?.notes) || undefined}
-            className="min-h-20 w-full rounded-lg border border-input bg-input/30 px-3 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
-          />
-          {fieldErrors?.notes ? (
-            <p className="text-xs text-expense">{fieldErrors.notes[0]}</p>
-          ) : null}
-        </div>
+        <NotesField
+          id={`${formId}-notes`}
+          defaultValue={values?.notes ?? initial?.notes ?? ""}
+          errors={fieldErrors?.notes}
+        />
       </div>
 
       <Button type="submit" size="lg" className="mt-1 h-12 text-base" disabled={pending}>
@@ -263,48 +235,5 @@ export function TransactionForm({ options, initial, onSaved }: TransactionFormPr
             : `Registrar ${typeLabels[type].toLowerCase()}`}
       </Button>
     </form>
-  );
-}
-
-type SegmentedOption<T extends string> = { value: T; label: string; activeClass?: string };
-
-/** Escolha entre poucas opções, como botões de rádio (acessível por teclado). */
-function Segmented<T extends string>({
-  label,
-  value,
-  onChange,
-  options,
-}: {
-  label: string;
-  value: T;
-  onChange: (value: T) => void;
-  options: SegmentedOption<T>[];
-}) {
-  const name = useId();
-  return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm leading-none font-medium select-none">{label}</legend>
-      <div className="grid h-11 grid-flow-col gap-1 rounded-xl border bg-input/30 p-1">
-        {options.map((option) => (
-          <label
-            key={option.value}
-            className={cn(
-              "flex cursor-pointer items-center justify-center rounded-lg text-sm font-medium text-muted-foreground transition-colors has-focus-visible:ring-2 has-focus-visible:ring-ring",
-              value === option.value && (option.activeClass ?? "bg-secondary text-foreground"),
-            )}
-          >
-            <input
-              type="radio"
-              name={name}
-              value={option.value}
-              checked={value === option.value}
-              onChange={() => onChange(option.value)}
-              className="sr-only"
-            />
-            {option.label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
   );
 }

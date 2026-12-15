@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCheck, Trash2 } from "lucide-react";
+import { ArrowLeftRight, CheckCheck, Trash2 } from "lucide-react";
 import { useState, useTransition, type ReactNode } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { FormMessage } from "@/components/shared/form-message";
@@ -15,8 +15,8 @@ import {
 } from "@/components/ui/sheet";
 import { formatDate } from "@/lib/dates";
 import { deleteTransactionAction, markAsPaidAction } from "../actions";
-import type { TransactionFormOptions, TransactionListItem } from "../queries";
-import { TransactionForm } from "./transaction-form";
+import type { FlowListItem, TransactionFormOptions, TransactionListItem } from "../queries";
+import { EntryForm } from "./entry-form";
 
 type TransactionListProps = {
   items: TransactionListItem[];
@@ -24,7 +24,35 @@ type TransactionListProps = {
   today: string;
   /** Mostrado quando não há itens (fica aqui para a mensagem de exclusão não sumir). */
   empty: ReactNode;
+  /**
+   * Conta vista no extrato (página da conta). Com ela, transferências aparecem
+   * como entrada ou saída dessa conta; sem ela, em cor neutra.
+   */
+  accountId?: string;
 };
+
+/** Linha de apoio: categoria e conta, ou de onde para onde foi a transferência. */
+function subtitle(item: TransactionListItem, accountId: string | undefined): string {
+  if (item.type !== "transfer") return `${item.categoryName} · ${item.accountName}`;
+  if (accountId === item.accountId) return `Transferência para ${item.destinationAccountName}`;
+  if (accountId === item.destinationAccountId) return `Transferência de ${item.accountName}`;
+  return `Transferência · ${item.accountName} → ${item.destinationAccountName}`;
+}
+
+/** Valor com sinal e cor do ponto de vista da lista (ver accountId). */
+function amountProps(
+  item: TransactionListItem,
+  accountId: string | undefined,
+): { cents: number; tone: "income" | "expense" | "neutral" } {
+  if (item.type !== "transfer") {
+    return item.type === "income"
+      ? { cents: item.amountCents, tone: "income" }
+      : { cents: -item.amountCents, tone: "expense" };
+  }
+  if (accountId === item.destinationAccountId) return { cents: item.amountCents, tone: "income" };
+  if (accountId === item.accountId) return { cents: -item.amountCents, tone: "expense" };
+  return { cents: item.amountCents, tone: "neutral" };
+}
 
 const weekdayFormatter = new Intl.DateTimeFormat("pt-BR", { weekday: "long", timeZone: "UTC" });
 
@@ -35,7 +63,7 @@ function dayHeading(isoDate: string, today: string): string {
 }
 
 /** Lista agrupada por dia; tocar numa linha abre a edição (seção 8). */
-export function TransactionList({ items, options, today, empty }: TransactionListProps) {
+export function TransactionList({ items, options, today, empty, accountId }: TransactionListProps) {
   const [editing, setEditing] = useState<TransactionListItem | null>(null);
   const [feedback, setFeedback] = useState<{ tone: "success" | "error"; text: string } | null>(
     null,
@@ -53,7 +81,7 @@ export function TransactionList({ items, options, today, empty }: TransactionLis
     setEditing(null);
   }
 
-  function markAsPaid(item: TransactionListItem) {
+  function markAsPaid(item: FlowListItem) {
     startTransition(async () => {
       const result = await markAsPaidAction(item.id);
       setFeedback({ tone: result.ok ? "success" : "error", text: result.message });
@@ -92,24 +120,27 @@ export function TransactionList({ items, options, today, empty }: TransactionLis
                     className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors outline-none hover:bg-secondary/60 focus-visible:bg-secondary/60"
                     aria-label={`Editar ${item.description}`}
                   >
-                    <span
-                      className="size-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: item.categoryColor }}
-                      aria-hidden="true"
-                    />
+                    {item.type === "transfer" ? (
+                      <ArrowLeftRight
+                        className="size-3.5 shrink-0 text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <span
+                        className="size-2.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: item.categoryColor }}
+                        aria-hidden="true"
+                      />
+                    )}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium">{item.description}</span>
                       <span className="block truncate text-xs text-muted-foreground">
-                        {item.categoryName} · {item.accountName}
+                        {subtitle(item, accountId)}
                       </span>
                     </span>
                     <span className="flex shrink-0 flex-col items-end">
-                      <MoneyText
-                        cents={item.type === "expense" ? -item.amountCents : item.amountCents}
-                        tone={item.type === "expense" ? "expense" : "income"}
-                        className="text-sm"
-                      />
-                      {item.status === "pending" ? (
+                      <MoneyText {...amountProps(item, accountId)} className="text-sm" />
+                      {item.type !== "transfer" && item.status === "pending" ? (
                         <span className="text-xs text-muted-foreground">
                           {item.dueOn ? `Pendente · vence ${formatDate(item.dueOn)}` : "Pendente"}
                         </span>
@@ -126,14 +157,16 @@ export function TransactionList({ items, options, today, empty }: TransactionLis
       <Sheet open={editing !== null} onOpenChange={(open) => !open && closeEditor()}>
         <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
           <SheetHeader>
-            <SheetTitle>Editar movimentação</SheetTitle>
+            <SheetTitle>
+              {editing?.type === "transfer" ? "Editar transferência" : "Editar movimentação"}
+            </SheetTitle>
             <SheetDescription>
               {editing ? `Registrada em ${formatDate(editing.occurredOn)}.` : ""}
             </SheetDescription>
           </SheetHeader>
           {editing ? (
             <div className="flex flex-col gap-4 px-4 pb-6">
-              {editing.status === "pending" ? (
+              {editing.type !== "transfer" && editing.status === "pending" ? (
                 <Button
                   variant="secondary"
                   size="lg"
@@ -147,7 +180,7 @@ export function TransactionList({ items, options, today, empty }: TransactionLis
                     : "Marcar como recebida hoje"}
                 </Button>
               ) : null}
-              <TransactionForm
+              <EntryForm
                 key={editing.id}
                 options={options}
                 initial={editing}
@@ -163,8 +196,16 @@ export function TransactionList({ items, options, today, empty }: TransactionLis
                     Excluir
                   </Button>
                 }
-                title="Excluir esta movimentação?"
-                description={`"${editing.description}" será excluída. Essa ação não pode ser desfeita.`}
+                title={
+                  editing.type === "transfer"
+                    ? "Excluir esta transferência?"
+                    : "Excluir esta movimentação?"
+                }
+                description={
+                  editing.type === "transfer"
+                    ? `"${editing.description}" sai das duas contas (${editing.accountName} e ${editing.destinationAccountName}). Essa ação não pode ser desfeita.`
+                    : `"${editing.description}" será excluída. Essa ação não pode ser desfeita.`
+                }
                 confirmLabel="Excluir"
                 pendingLabel="Excluindo…"
                 onConfirm={() => remove(editing)}

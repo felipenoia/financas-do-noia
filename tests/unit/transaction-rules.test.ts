@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { createAccountSchema } from "@/features/accounts/schemas";
+import { accountSchema } from "@/features/accounts/schemas";
 import { filtersToParams, parseTransactionFilters } from "@/features/transactions/filters";
-import { transactionSchema } from "@/features/transactions/schemas";
+import { transactionSchema, transferSchema } from "@/features/transactions/schemas";
 
 const uuidA = "11111111-1111-4111-8111-111111111111";
 const uuidB = "22222222-2222-4222-8222-222222222222";
@@ -76,8 +76,9 @@ describe("transactionSchema", () => {
   });
 });
 
-describe("createAccountSchema", () => {
+describe("accountSchema", () => {
   const account = {
+    id: "",
     name: "Principal",
     bankName: "",
     type: "checking",
@@ -85,18 +86,66 @@ describe("createAccountSchema", () => {
     initialBalanceDate: "01/12/2026",
   };
   it("aceita saldo inicial negativo", () => {
-    expect(createAccountSchema.parse(account)).toMatchObject({
+    expect(accountSchema.parse(account)).toMatchObject({
       initialBalance: -15025,
       bankName: null,
       initialBalanceDate: "2026-12-01",
     });
   });
   it("recusa tipo desconhecido", () => {
-    expect(createAccountSchema.safeParse({ ...account, type: "cripto" }).success).toBe(false);
+    expect(accountSchema.safeParse({ ...account, type: "cripto" }).success).toBe(false);
+  });
+  it("id vazio cria; id válido edita; id inválido é recusado", () => {
+    expect(accountSchema.parse(account).id).toBeNull();
+    const id = "0b6f1a52-4c1e-4d7a-9a51-2f3c8e9d1a10";
+    expect(accountSchema.parse({ ...account, id }).id).toBe(id);
+    expect(accountSchema.safeParse({ ...account, id: "1; drop" }).success).toBe(false);
+  });
+});
+
+describe("transferSchema", () => {
+  const transfer = {
+    id: "",
+    amount: "500,00",
+    description: "",
+    accountId: uuidA,
+    destinationAccountId: uuidB,
+    occurredOn: "12/12/2026",
+    notes: "",
+  };
+
+  it("aceita transferência e usa a descrição padrão", () => {
+    expect(transferSchema.parse(transfer)).toEqual({
+      id: null,
+      amount: 50000,
+      description: "Transferência",
+      accountId: uuidA,
+      destinationAccountId: uuidB,
+      occurredOn: "2026-12-12",
+      notes: null,
+    });
+  });
+
+  it("recusa origem igual ao destino, no campo de destino", () => {
+    const result = transferSchema.safeParse({ ...transfer, destinationAccountId: uuidA });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.path).toEqual(["destinationAccountId"]);
+  });
+
+  it("recusa valor zero, conta inválida e data impossível", () => {
+    expect(transferSchema.safeParse({ ...transfer, amount: "0" }).success).toBe(false);
+    expect(transferSchema.safeParse({ ...transfer, accountId: "x" }).success).toBe(false);
+    expect(transferSchema.safeParse({ ...transfer, occurredOn: "31/02/2026" }).success).toBe(false);
   });
 });
 
 describe("filtros da lista", () => {
+  it("aceita o filtro de transferências", () => {
+    const filters = parseTransactionFilters({ tipo: "transferencia" }, "2026-12");
+    expect(filters.type).toBe("transfer");
+    expect(filtersToParams(filters)).toEqual({ tipo: "transferencia" });
+  });
+
   it("lê os filtros em português e ignora valores inválidos", () => {
     const filters = parseTransactionFilters(
       {

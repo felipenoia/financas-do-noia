@@ -138,8 +138,15 @@ Estrutura aprovada no planejamento, criada à medida que cada fase começa: cód
 
 - `features/transactions/`: `schemas.ts` (Zod; valor digitado em reais vira centavos sem ponto flutuante, `lib/money.ts`), `actions.ts` (criar, editar, excluir, marcar como paga), `queries.ts` (opções e lista do mês), `filters.ts` (filtros da URL em português) e componentes do formulário, da lista e dos filtros.
 - A folha de lançamento rápido (`components/layout/quick-add-sheet.tsx`) carrega contas e categorias ao abrir (D-41) e usa o mesmo formulário da edição.
-- `features/categories/` (página `/configuracoes/categorias`) e `features/accounts/` (cadastro mínimo em `/contas`, D-38).
+- `features/categories/` (página `/configuracoes/categorias`) e `features/accounts/` (cadastro mínimo em `/contas` na Fase 6, D-38; completo na Fase 7).
 - Toda escrita usa a sessão do usuário: RLS, FKs compostas e os gatilhos `check_category_kind` e `prevent_category_kind_change` impedem dados cruzados ou inconsistentes mesmo com o formulário manipulado (testado em `tests/e2e/transactions.spec.ts`).
+
+## Contas bancárias (Fase 7)
+
+- `features/accounts/`: `schemas.ts` (cadastro e edição com o mesmo esquema), `actions.ts` (salvar, arquivar ou reativar, excluir), `queries.ts` (contas com saldo pela view `account_balances`) e componentes do formulário e das ações.
+- Páginas `/contas` (saldo total das ativas, lista com saldo atual, arquivadas à parte, cadastro) e `/contas/[id]` (resumo, ações e extrato do mês, D-48).
+- Transferências: `transferSchema` e `saveTransferAction` em `features/transactions/`, formulário `transfer-form.tsx` e `entry-form.tsx` (abas Despesa, Receita e Transferência, D-45). A lista de Movimentações inclui transferências, com filtro `?tipo=transferencia`.
+- Gatilho `check_account_active` (migration `20261215000500`): conta arquivada não recebe movimentação nova (D-46). Testes pgTAP em `07_accounts` e Playwright em `accounts.spec.ts`.
 
 ## Tema e layout
 

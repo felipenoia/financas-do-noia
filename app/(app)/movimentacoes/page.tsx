@@ -54,7 +54,7 @@ async function Transactions({ searchParams }: TransactionsPageProps) {
     <>
       <PageHeader
         title={navItems.transactions.label}
-        description="Suas receitas e despesas, mês a mês."
+        description="Receitas, despesas e transferências, mês a mês."
         actions={
           <PeriodNav
             month={filters.month}
@@ -69,14 +69,17 @@ async function Transactions({ searchParams }: TransactionsPageProps) {
 
       {list.items.length > 0 ? (
         <>
-          <section
-            aria-label="Totais do filtro"
-            className="mb-6 grid grid-cols-3 gap-2 rounded-2xl border bg-card p-4 text-center"
-          >
-            <Total label="Receitas" cents={list.incomeCents} tone="income" />
-            <Total label="Despesas" cents={list.expenseCents} tone="expense" />
-            <Total label="Resultado" cents={list.incomeCents - list.expenseCents} tone="auto" />
-          </section>
+          {/* Transferências não são receita nem despesa: sem totais para elas. */}
+          {filters.type === "transfer" ? null : (
+            <section
+              aria-label="Totais do filtro"
+              className="mb-6 grid grid-cols-3 gap-2 rounded-2xl border bg-card p-4 text-center"
+            >
+              <Total label="Receitas" cents={list.incomeCents} tone="income" />
+              <Total label="Despesas" cents={list.expenseCents} tone="expense" />
+              <Total label="Resultado" cents={list.incomeCents - list.expenseCents} tone="auto" />
+            </section>
+          )}
           {list.truncated ? (
             <p className="mb-4 text-sm text-muted-foreground">
               Mostrando as {LIST_FETCH_LIMIT} movimentações mais recentes do mês. Use os filtros

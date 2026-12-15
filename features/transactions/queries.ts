@@ -56,31 +56,47 @@ export async function getTransactionFormOptions(): Promise<TransactionFormOption
   };
 }
 
+/** Tipos que aparecem na lista de movimentações. */
+export type ListType = FlowType | "transfer";
+
 export type TransactionFilters = {
   month: MonthKey;
-  type: FlowType | null;
+  type: ListType | null;
   categoryId: string | null;
   accountId: string | null;
   status: "paid" | "pending" | null;
   search: string | null;
 };
 
-export type TransactionListItem = {
+type ListItemBase = {
   id: string;
-  type: FlowType;
   description: string;
   amountCents: number;
   occurredOn: string;
-  dueOn: string | null;
-  paidOn: string | null;
-  status: "paid" | "pending";
   notes: string | null;
-  categoryId: string;
-  categoryName: string;
-  categoryColor: string;
   accountId: string;
   accountName: string;
 };
+
+/** Receita ou despesa. */
+export type FlowListItem = ListItemBase & {
+  type: FlowType;
+  dueOn: string | null;
+  paidOn: string | null;
+  status: "paid" | "pending";
+  categoryId: string;
+  categoryName: string;
+  categoryColor: string;
+};
+
+/** Transferência: sai de accountId e entra em destinationAccountId, sempre paga. */
+export type TransferListItem = ListItemBase & {
+  type: "transfer";
+  destinationAccountId: string;
+  destinationAccountName: string;
+};
+
+export type TransactionListItem = FlowListItem | TransferListItem;
 
 export type TransactionList = {
   items: TransactionListItem[];
@@ -96,7 +112,10 @@ function escapeLike(text: string): string {
   return text.replace(/[\\%_]/g, (char) => `\\${char}`);
 }
 
-/** Receitas e despesas do mês com os filtros aplicados, mais os totais do filtro. */
+/**
+ * Receitas, despesas e transferências do mês com os filtros aplicados, mais os
+ * totais do filtro. Transferências não entram nos totais de receitas e despesas.
+ */
 export async function listTransactions(filters: TransactionFilters): Promise<TransactionList> {
   const supabase = await createSupabaseServerClient();
   const { start, endExclusive } = monthRange(filters.month);
@@ -104,14 +123,19 @@ export async function listTransactions(filters: TransactionFilters): Promise<Tra
   let query = supabase
     .from("transactions")
     .select(
-      "id, type, description, amount_cents, occurred_on, due_on, paid_on, status, notes, category_id, account_id, category:categories(name, color), account:accounts!transactions_account_id_user_id_fkey(name)",
+      "id, type, description, amount_cents, occurred_on, due_on, paid_on, status, notes, category_id, account_id, destination_account_id, category:categories(name, color), account:accounts!transactions_account_id_user_id_fkey(name), destination:accounts!transactions_destination_account_id_user_id_fkey(name)",
     )
-    .in("type", filters.type ? [filters.type] : ["income", "expense"])
+    .in("type", filters.type ? [filters.type] : ["income", "expense", "transfer"])
     .gte("occurred_on", start)
     .lt("occurred_on", endExclusive);
 
   if (filters.categoryId) query = query.eq("category_id", filters.categoryId);
-  if (filters.accountId) query = query.eq("account_id", filters.accountId);
+  // Uma transferência aparece no filtro das duas contas envolvidas.
+  if (filters.accountId) {
+    query = query.or(
+      `account_id.eq.${filters.accountId},destination_account_id.eq.${filters.accountId}`,
+    );
+  }
   if (filters.status) query = query.eq("status", filters.status);
   if (filters.search) query = query.ilike("description", `%${escapeLike(filters.search)}%`);
 
@@ -123,6 +147,23 @@ export async function listTransactions(filters: TransactionFilters): Promise<Tra
 
   const rows = data.slice(0, LIST_FETCH_LIMIT);
   const items = rows.flatMap((row): TransactionListItem[] => {
+    if (row.type === "transfer") {
+      if (!row.destination_account_id) return [];
+      return [
+        {
+          id: row.id,
+          type: "transfer",
+          description: row.description,
+          amountCents: row.amount_cents,
+          occurredOn: row.occurred_on,
+          notes: row.notes,
+          accountId: row.account_id,
+          accountName: row.account?.name ?? "",
+          destinationAccountId: row.destination_account_id,
+          destinationAccountName: row.destination?.name ?? "",
+        },
+      ];
+    }
     if (row.type !== "income" && row.type !== "expense") return [];
     if (row.status !== "paid" && row.status !== "pending") return [];
     if (!row.category_id) return [];
@@ -154,7 +195,8 @@ export async function listTransactions(filters: TransactionFilters): Promise<Tra
     expenseCents: items
       .filter((item) => item.type === "expense")
       .reduce((sum, item) => sum + item.amountCents, 0),
-    pendingCount: items.filter((item) => item.status === "pending").length,
+    pendingCount: items.filter((item) => item.type !== "transfer" && item.status === "pending")
+      .length,
     truncated: data.length > LIST_FETCH_LIMIT,
   };
 }

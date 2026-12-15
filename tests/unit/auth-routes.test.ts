@@ -36,6 +36,7 @@ describe("rotas", () => {
 
   it("a rota de confirmação de e-mail é aberta", () => {
     expect(isPrivatePath("/auth/confirm")).toBe(false);
+    expect(isPrivatePath("/auth/confirm/recuperacao")).toBe(false);
     expect(isPrivatePath("/entrar")).toBe(false);
   });
 });

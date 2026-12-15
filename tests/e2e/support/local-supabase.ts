@@ -55,6 +55,24 @@ export async function createConfirmedUser(fullName = "Pessoa de Teste"): Promise
   return { id: body.id, email, password, fullName };
 }
 
+/**
+ * Converte o link do nosso modelo de e-mail (token_hash) no link que o modelo
+ * padrão do Supabase enviaria ({{ .ConfirmationURL }}): /auth/v1/verify com o
+ * mesmo token e o mesmo redirect_to. Usado para testar o fluxo com código (D-74).
+ */
+export function supabaseDefaultLink(customLink: string, verifyType: "signup" | "recovery"): string {
+  const { API_URL } = localStatus();
+  const url = new URL(customLink);
+  const token = url.searchParams.get("token_hash");
+  if (!token) throw new Error(`Link sem token_hash: ${customLink}`);
+  const redirect = `${url.origin}${url.pathname}`;
+  const verify = new URL(`${API_URL}/auth/v1/verify`);
+  verify.searchParams.set("token", token);
+  verify.searchParams.set("type", verifyType);
+  verify.searchParams.set("redirect_to", redirect);
+  return verify.toString();
+}
+
 type MailpitSummary = { ID: string; Subject: string };
 
 /** Espera o e-mail mais recente para o destinatário e devolve o primeiro link dele. */

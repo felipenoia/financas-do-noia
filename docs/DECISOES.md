@@ -406,3 +406,16 @@ Opção escolhida: "Workflow no GitHub Actions".
 ### D-73 — Workflow de publicação no Supabase
 
 `.github/workflows/supabase-deploy.yml`, acionado só à mão (`workflow_dispatch`) e só na `main`. Usa o ambiente `producao` do GitHub, que guarda os três segredos (token de acesso, senha do banco e id do projeto) e exige aprovação do responsável a cada execução. Modo `simular` (padrão) mostra as migrations pendentes sem alterar nada; modo `aplicar` roda `supabase db push`, publica a função `delete-account` sem Docker (`--use-api`, com Verify JWT ligado pelo `config.jsonc`) e confere que a função responde 401 sem login. A CLI é a mesma versão fixada no `package-lock.json` (`npm ci --ignore-scripts`), e as actions são fixadas por commit, como em D-14. O workflow não envia seed nem altera o Auth, que é configurado no painel. Passo a passo em `docs/PUBLICACAO.md`.
+
+### D-74 — Links de e-mail com o modelo padrão do Supabase
+
+O painel do projeto não permite editar os modelos de e-mail sem SMTP próprio ("Set up custom SMTP to edit templates"), e o SMTP próprio ficou para depois (P11). O modelo padrão envia `{{ .ConfirmationURL }}`, que valida o link no próprio Supabase e volta ao app com um código PKCE (`?code=`), em vez do `token_hash` dos nossos modelos.
+
+O app passou a aceitar os dois formatos em `features/auth/confirm.ts`:
+
+- `token_hash`: como antes; funciona em qualquer navegador (volta a valer quando os modelos próprios forem ativados com o SMTP).
+- `code`: trocado por sessão com `exchangeCodeForSession`. Só funciona no navegador em que o pedido foi feito, porque depende do cookie criado no pedido. Em outro navegador:
+  - cadastro: o e-mail já foi confirmado pelo Supabase, então o login mostra "Seu e-mail foi confirmado. Entre com sua senha.";
+  - nova senha: o login pede para abrir o link no mesmo navegador do pedido ou pedir um novo link. Nenhuma sessão é criada.
+
+A recuperação de senha passou a usar o caminho próprio `/auth/confirm/recuperacao`, para o app saber o tipo do pedido quando recebe só o código. Os dois caminhos são aceitos pelo Supabase porque estão no mesmo endereço do Site URL (regra conferida no código do Supabase Auth, `IsRedirectURLValid`). Testes ponta a ponta simulam o link padrão (`/auth/v1/verify` com o mesmo token) nos quatro casos, mais o link já usado.

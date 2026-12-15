@@ -419,3 +419,11 @@ O app passou a aceitar os dois formatos em `features/auth/confirm.ts`:
   - nova senha: o login pede para abrir o link no mesmo navegador do pedido ou pedir um novo link. Nenhuma sessão é criada.
 
 A recuperação de senha passou a usar o caminho próprio `/auth/confirm/recuperacao`, para o app saber o tipo do pedido quando recebe só o código. Os dois caminhos são aceitos pelo Supabase porque estão no mesmo endereço do Site URL (regra conferida no código do Supabase Auth, `IsRedirectURLValid`). Testes ponta a ponta simulam o link padrão (`/auth/v1/verify` com o mesmo token) nos quatro casos, mais o link já usado.
+
+### D-75 — Permissões explícitas da API de dados
+
+Causa do erro no painel em produção (15/12/2026): desde 30/05/2026 os projetos Supabase novos não concedem mais acesso automático às tabelas novas do schema `public` para os papéis da API ([changelog](https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically)). As migrations contavam com essa concessão automática, que o Supabase local ainda fazia; na nuvem, toda leitura do app voltava "permission denied" (42501). O erro foi reproduzido localmente desligando a concessão automática.
+
+- Migration `20261215001200_explicit_grants.sql`: retira tudo de `anon`, `public` e `authenticated` e concede o mínimo. `authenticated` recebe leitura, inclusão, alteração e exclusão nas tabelas, exceto em `profiles`, onde só lê e altera, e apenas leitura nas views. `service_role` recebe o mesmo nas tabelas, por ser o papel administrativo usado por ferramentas e testes; o app nunca usa a chave secreta. `TRUNCATE`, `REFERENCES` e `TRIGGER` deixaram de ser concedidos.
+- `supabase/config.jsonc`: `auto_expose_new_tables: false`, para o ambiente local se comportar como a nuvem.
+- Teste pgTAP `15_api_grants`: confere as permissões exatas. Toda tabela ou view nova precisa de GRANT explícito na própria migration, senão o teste falha.

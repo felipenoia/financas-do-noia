@@ -349,7 +349,7 @@ A fatura de um mês sem nenhum lançamento não é gravada; a tela a calcula com
 
 ### D-65 — Progresso da meta calculado no banco
 
-A view `goal_progress` (security_invoker) soma aportes e retiradas de cada meta e devolve o valor acumulado e o progresso com uma casa decimal. O percentual não é limitado a 100%: uma meta pode passar do valor desejado ("125,0%"); só a barra para em 100%. Os aportes não movimentam contas bancárias (R1): são registro de quanto foi separado para a meta.
+A view `goal_progress` (security_invoker) soma aportes e retiradas de cada meta e devolve o valor acumulado e o progresso com uma casa decimal. O percentual não é limitado a 100%: uma meta pode passar do valor desejado ("125,0%"); só a barra para em 100%. Os aportes não estão ligados a contas bancárias (a tabela não tem conta) e não alteram saldos: registram quanto foi separado para a meta.
 
 ### D-66 — Quanto guardar por mês
 

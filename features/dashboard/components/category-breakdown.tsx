@@ -1,10 +1,17 @@
 import { MoneyText } from "@/components/shared/money-text";
+import { cn } from "@/lib/utils";
 import type { CategorySlice } from "../summary";
 
-type CategoryBreakdownProps = { slices: CategorySlice[] };
+type CategoryBreakdownProps = {
+  slices: CategorySlice[];
+  /** Categorias exibidas individualmente; o restante é somado em "Outras". */
+  maxVisible?: number;
+  /** Cor da barra: despesas (padrão) ou receitas. */
+  tone?: "expense" | "income";
+  label?: string;
+};
 
-/** Categorias exibidas individualmente; o restante é somado em "Outras". */
-const MAX_VISIBLE = 6;
+const DEFAULT_MAX_VISIBLE = 6;
 
 const shareFormatter = new Intl.NumberFormat("pt-BR", {
   style: "percent",
@@ -16,9 +23,14 @@ const shareFormatter = new Intl.NumberFormat("pt-BR", {
  * uma única cor (magnitude); a cor da categoria aparece só no marcador ao lado
  * do nome, junto do texto, para identificação.
  */
-export function CategoryBreakdown({ slices }: CategoryBreakdownProps) {
-  const visible = slices.slice(0, MAX_VISIBLE);
-  const rest = slices.slice(MAX_VISIBLE);
+export function CategoryBreakdown({
+  slices,
+  maxVisible = DEFAULT_MAX_VISIBLE,
+  tone = "expense",
+  label = "Despesas por categoria",
+}: CategoryBreakdownProps) {
+  const visible = slices.slice(0, maxVisible);
+  const rest = slices.slice(maxVisible);
   const rows =
     rest.length > 0
       ? [
@@ -35,7 +47,7 @@ export function CategoryBreakdown({ slices }: CategoryBreakdownProps) {
   const largestShare = rows.reduce((max, row) => Math.max(max, row.share), 0);
 
   return (
-    <ul className="flex flex-col gap-4" aria-label="Despesas por categoria">
+    <ul className="flex flex-col gap-4" aria-label={label}>
       {rows.map((row) => (
         <li key={row.id}>
           <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
@@ -56,7 +68,10 @@ export function CategoryBreakdown({ slices }: CategoryBreakdownProps) {
           </div>
           <div className="h-2 rounded-full bg-secondary" aria-hidden="true">
             <div
-              className="h-full rounded-full bg-expense/80"
+              className={cn(
+                "h-full rounded-full",
+                tone === "expense" ? "bg-expense/80" : "bg-income/80",
+              )}
               style={{ width: `${largestShare > 0 ? (row.share / largestShare) * 100 : 0}%` }}
             />
           </div>

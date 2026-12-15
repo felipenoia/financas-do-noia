@@ -1,24 +1,50 @@
 # Status do projeto — Finanças do Noia
 
-Última atualização: 15/12/2026 (Fase 8 aprovada; Fase 9 em andamento).
+Última atualização: 15/12/2026 (Fase 9 concluída, aguardando aprovação).
 
 ## Fases
 
-| Fase | Nome                                  | Status               |
-| ---- | ------------------------------------- | -------------------- |
-| 1    | Planejamento e arquitetura            | Concluída e aprovada |
-| 2    | Configuração do projeto               | Concluída e aprovada |
-| 3    | Identidade visual e layout responsivo | Concluída e aprovada |
-| 4    | Banco de dados e autenticação         | Concluída e aprovada |
-| 5    | Dashboard                             | Concluída e aprovada |
-| 6    | Receitas e despesas                   | Concluída e aprovada |
-| 7    | Contas bancárias                      | Concluída e aprovada |
-| 8    | Importação OFX e CSV                  | Concluída e aprovada |
-| 9    | Relatórios e gráficos                 | Não iniciada         |
-| 10   | Cartões de crédito                    | Não iniciada         |
-| 11   | Metas financeiras                     | Não iniciada         |
-| 12   | Testes de segurança e funcionamento   | Não iniciada         |
-| 13   | Publicação e configuração de produção | Não iniciada         |
+| Fase | Nome                                  | Status                |
+| ---- | ------------------------------------- | --------------------- |
+| 1    | Planejamento e arquitetura            | Concluída e aprovada  |
+| 2    | Configuração do projeto               | Concluída e aprovada  |
+| 3    | Identidade visual e layout responsivo | Concluída e aprovada  |
+| 4    | Banco de dados e autenticação         | Concluída e aprovada  |
+| 5    | Dashboard                             | Concluída e aprovada  |
+| 6    | Receitas e despesas                   | Concluída e aprovada  |
+| 7    | Contas bancárias                      | Concluída e aprovada  |
+| 8    | Importação OFX e CSV                  | Concluída e aprovada  |
+| 9    | Relatórios e gráficos                 | Concluída, em revisão |
+| 10   | Cartões de crédito                    | Não iniciada          |
+| 11   | Metas financeiras                     | Não iniciada          |
+| 12   | Testes de segurança e funcionamento   | Não iniciada          |
+| 13   | Publicação e configuração de produção | Não iniciada          |
+
+## Fase 9 — itens
+
+| Item                                                                 | Status    |
+| -------------------------------------------------------------------- | --------- |
+| Filtros por mês, ano, categoria e conta, guardados na URL (D-56)     | Concluído |
+| Mensal: totais do período e receitas, despesas e resultado mês a mês | Concluído |
+| Por categoria: despesas ou receitas do período                       | Concluído |
+| Evolução: saldo no fim de cada mês, total ou por conta (D-54)        | Concluído |
+| Comparar períodos: totais e categorias, com diferença e variação     | Concluído |
+| Agregação no banco, totais iguais aos do painel (D-55)               | Concluído |
+| Gráficos com legenda, tooltip e valores em tabela (D-57)             | Concluído |
+| Estado vazio "Sem dados neste período"                               | Concluído |
+| Despesas de cartão nos relatórios                                    | Fase 10   |
+
+### Validações da Fase 9 (15/12/2026)
+
+| Validação                         | Resultado                         |
+| --------------------------------- | --------------------------------- |
+| Tipos, lint, formatação           | OK, 0 erros e 0 avisos            |
+| Testes unitários (Vitest)         | OK, 147 de 147 (23 novos)         |
+| Testes do banco (pgTAP)           | OK, 131 de 131 (14 novos)         |
+| Testes ponta a ponta (Playwright) | OK, 74 de 74 (9 novos)            |
+| Teste do build com server-only    | OK, build bloqueado como esperado |
+| Build de produção                 | OK                                |
+| Dependências                      | 0 vulnerabilidades, nenhuma nova  |
 
 ## Fase 8 — itens
 

@@ -283,3 +283,21 @@ A categoria é sugerida pelo histórico do próprio usuário (mesma descrição,
 ### D-53 — Leitura de CSV e mapeamento lembrado
 
 O CSV é lido com Papa Parse 5.7.2, previsto no planejamento e agora instalado. O sistema sugere as colunas pelo cabeçalho ou pelo conteúdo, e o usuário confirma data, descrição e valor (uma coluna ou crédito e débito). O mapeamento confirmado fica em `profiles.preferences.csvMappings`, por conta, e é sugerido no próximo arquivo dela. Linhas sem data válida e linhas de saldo são ignoradas, com aviso na prévia. O OFX é lido por um parser próprio, coberto por testes com arquivos fictícios no formato dos bancos brasileiros.
+
+## Decisões da Fase 9 (15/12/2026)
+
+### D-54 — Saldo na evolução: contas ativas, mesmas regras do painel
+
+A aba Evolução mostra o saldo no fim de cada mês, calculado no banco por `balance_history()` com as mesmas regras de `account_balances` (P1, P2, P3): saldo inicial a partir do mês da sua data, mais o que foi pago até o fim de cada mês. Sem filtro de conta, soma só as contas ativas, como o "Saldo atual" do painel e o total da página Contas; no mês atual os dois valores coincidem (exceto pagamentos com data futura, que só entram no mês deles). Com uma conta escolhida, mostra o saldo dela, mesmo arquivada. O filtro de categoria não se aplica ao saldo, e a tela avisa.
+
+### D-55 — Agregação no banco e totais iguais aos do painel
+
+Os relatórios leem a view `monthly_account_summary`, que é o mesmo resumo de `monthly_summary` (painel) com a conta a mais no agrupamento, para o filtro por conta. O servidor só soma linhas já agregadas por mês, categoria e situação, com as mesmas funções puras do painel (`monthTotals`, agora também `periodTotals` e `totalsByCategory`). Um teste pgTAP garante que, somando as contas, a view nova dá exatamente o resumo do painel, e um teste Playwright compara os números das duas telas. As leituras paginam de 1.000 em 1.000 linhas (limite do PostgREST), para nenhum total ficar cortado.
+
+### D-56 — Filtros e abas na URL
+
+Filtros e abas ficam na URL (`/relatorios?aba=comparar&ano=2026&mes=12&categoria=…&conta=…&comparar=2025-12`), como em Movimentações: funcionam sem JavaScript, o botão "voltar" funciona e o endereço pode ser guardado. Mês vazio significa o ano inteiro. Sem parâmetros, o relatório abre no mês atual, como o painel. A aba Mensal mostra sempre os 12 meses do ano escolhido, com o mês escolhido destacado. Comparar períodos compara o período escolhido com o anterior (mês ou ano) por padrão, ou com qualquer um dos 24 meses anteriores, ou outro ano com dados.
+
+### D-57 — Gráficos
+
+Recharts, como definido. Receitas x despesas reaproveita o gráfico do painel (verde claro e #F18B8B, com legenda e tooltip). O saldo é uma linha só, sem legenda (o título nomeia a série), sem animação para nunca aparecer pela metade. Na comparação, o período escolhido usa o verde principal (#16A36A) e o comparado o cinza do texto secundário (#A7B4AB); o par foi validado no fundo dos cartões (separação 17,4 em visão normal e 10,8 com daltonismo, contraste acima de 3:1). Todo gráfico tem os mesmos valores em texto ou tabela ao lado, para leitores de tela e para quem não distingue cores.

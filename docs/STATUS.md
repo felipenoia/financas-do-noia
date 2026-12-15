@@ -1,24 +1,50 @@
 # Status do projeto — Finanças do Noia
 
-Última atualização: 15/12/2026 (Fase 10 aprovada; Fase 11 em andamento).
+Última atualização: 15/12/2026 (Fase 11 concluída, em revisão).
 
 ## Fases
 
-| Fase | Nome                                  | Status               |
-| ---- | ------------------------------------- | -------------------- |
-| 1    | Planejamento e arquitetura            | Concluída e aprovada |
-| 2    | Configuração do projeto               | Concluída e aprovada |
-| 3    | Identidade visual e layout responsivo | Concluída e aprovada |
-| 4    | Banco de dados e autenticação         | Concluída e aprovada |
-| 5    | Dashboard                             | Concluída e aprovada |
-| 6    | Receitas e despesas                   | Concluída e aprovada |
-| 7    | Contas bancárias                      | Concluída e aprovada |
-| 8    | Importação OFX e CSV                  | Concluída e aprovada |
-| 9    | Relatórios e gráficos                 | Concluída e aprovada |
-| 10   | Cartões de crédito                    | Concluída e aprovada |
-| 11   | Metas financeiras                     | Em andamento         |
-| 12   | Testes de segurança e funcionamento   | Não iniciada         |
-| 13   | Publicação e configuração de produção | Não iniciada         |
+| Fase | Nome                                  | Status                |
+| ---- | ------------------------------------- | --------------------- |
+| 1    | Planejamento e arquitetura            | Concluída e aprovada  |
+| 2    | Configuração do projeto               | Concluída e aprovada  |
+| 3    | Identidade visual e layout responsivo | Concluída e aprovada  |
+| 4    | Banco de dados e autenticação         | Concluída e aprovada  |
+| 5    | Dashboard                             | Concluída e aprovada  |
+| 6    | Receitas e despesas                   | Concluída e aprovada  |
+| 7    | Contas bancárias                      | Concluída e aprovada  |
+| 8    | Importação OFX e CSV                  | Concluída e aprovada  |
+| 9    | Relatórios e gráficos                 | Concluída e aprovada  |
+| 10   | Cartões de crédito                    | Concluída e aprovada  |
+| 11   | Metas financeiras                     | Concluída, em revisão |
+| 12   | Testes de segurança e funcionamento   | Não iniciada          |
+| 13   | Publicação e configuração de produção | Não iniciada          |
+
+## Fase 11 — itens
+
+| Item                                                                         | Status    |
+| ---------------------------------------------------------------------------- | --------- |
+| Criar, editar e excluir metas: nome, valor desejado e data limite (opcional) | Concluído |
+| Aportes e retiradas, com data e observação; editar e excluir                 | Concluído |
+| Valor acumulado e progresso percentual calculados no banco (D-65)            | Concluído |
+| Quanto falta e quanto guardar por mês até a data limite (D-66)               | Concluído |
+| Situação: no prazo, atrasada, atingida, sem data limite                      | Concluído |
+| Concluir meta atingida, arquivar e reativar (D-67)                           | Concluído |
+| Meta arquivada não recebe aportes, retiradas nem alterações (D-67)           | Concluído |
+| Retirada maior que o saldo da meta bloqueada no banco                        | Concluído |
+| Excluir só meta sem histórico; com histórico, arquivar (F2)                  | Concluído |
+
+### Validações da Fase 11 (15/12/2026)
+
+| Validação                         | Resultado                         |
+| --------------------------------- | --------------------------------- |
+| Tipos, lint, formatação           | OK, 0 erros e 0 avisos            |
+| Testes unitários (Vitest)         | OK, 167 de 167 (7 novos)          |
+| Testes do banco (pgTAP)           | OK, 210 de 210 (13 novos)         |
+| Testes ponta a ponta (Playwright) | OK, 90 de 90 (6 novos)            |
+| Teste do build com server-only    | OK, build bloqueado como esperado |
+| Build de produção                 | OK                                |
+| Dependências                      | 0 vulnerabilidades, nenhuma nova  |
 
 ## Fase 10 — itens
 

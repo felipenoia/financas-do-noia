@@ -172,6 +172,14 @@ Estrutura aprovada no planejamento, criada à medida que cada fase começa: cód
 - Importação de fatura (migration `20261215000900`): `confirm_card_import()`, `undo_import()` e `remove_kept_import_rows()` também para cartões, gatilho `mark_card_import_user_modified`; no app, `features/import/card-matching.ts` (regras de R3, funções puras), `card-preview.ts` e `components/card-preview-table.tsx` (D-62, D-63).
 - Testes: unitários em `tests/unit/cards.test.ts`, pgTAP `10_cards` e `11_card_import`, Playwright `cards.spec.ts` e `card-import.spec.ts`, com arquivos fictícios em `tests/fixtures/import/`.
 
+## Metas (Fase 11)
+
+- `features/goals/`: `schemas.ts` (meta e aporte/retirada), `progress.ts` (meses restantes, valor mensal, situação; funções puras), `queries.ts`, `actions.ts` e componentes (formulários, barra de progresso, ações).
+- Páginas `/metas` (lista, concluídas, arquivadas e cadastro) e `/metas/[id]` (resumo, aportes e retiradas, histórico).
+- Banco (migration `20261215001000`): view `goal_progress` (security_invoker) e gatilho `guard_archived_goal`; a checagem de saldo da retirada (`check_goal_balance`) já vinha da Fase 4 (D-65, D-67).
+- `use-saved.ts` e `line-sheet.tsx` saíram de `features/cards/components` para `components/shared`, usados por cartões e metas.
+- Testes: unitários em `tests/unit/goals.test.ts`, pgTAP `12_goals` e Playwright `goals.spec.ts`.
+
 ## Tema e layout
 
 - Paleta em variáveis CSS no `:root` de `app/globals.css` (D-16). Tema escuro padrão.

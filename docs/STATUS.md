@@ -1,39 +1,52 @@
 # Status do projeto — Finanças do Noia
 
-Última atualização: 15/12/2026 (Fase 12 aprovada; Fase 13 em andamento).
+Última atualização: 15/12/2026 (Fase 13 concluída, em revisão).
 
 ## Fases
 
-| Fase | Nome                                  | Status               |
-| ---- | ------------------------------------- | -------------------- |
-| 1    | Planejamento e arquitetura            | Concluída e aprovada |
-| 2    | Configuração do projeto               | Concluída e aprovada |
-| 3    | Identidade visual e layout responsivo | Concluída e aprovada |
-| 4    | Banco de dados e autenticação         | Concluída e aprovada |
-| 5    | Dashboard                             | Concluída e aprovada |
-| 6    | Receitas e despesas                   | Concluída e aprovada |
-| 7    | Contas bancárias                      | Concluída e aprovada |
-| 8    | Importação OFX e CSV                  | Concluída e aprovada |
-| 9    | Relatórios e gráficos                 | Concluída e aprovada |
-| 10   | Cartões de crédito                    | Concluída e aprovada |
-| 11   | Metas financeiras                     | Concluída e aprovada |
-| 12   | Testes de segurança e funcionamento   | Concluída e aprovada |
-| 13   | Publicação e configuração de produção | Em andamento         |
+| Fase | Nome                                  | Status                |
+| ---- | ------------------------------------- | --------------------- |
+| 1    | Planejamento e arquitetura            | Concluída e aprovada  |
+| 2    | Configuração do projeto               | Concluída e aprovada  |
+| 3    | Identidade visual e layout responsivo | Concluída e aprovada  |
+| 4    | Banco de dados e autenticação         | Concluída e aprovada  |
+| 5    | Dashboard                             | Concluída e aprovada  |
+| 6    | Receitas e despesas                   | Concluída e aprovada  |
+| 7    | Contas bancárias                      | Concluída e aprovada  |
+| 8    | Importação OFX e CSV                  | Concluída e aprovada  |
+| 9    | Relatórios e gráficos                 | Concluída e aprovada  |
+| 10   | Cartões de crédito                    | Concluída e aprovada  |
+| 11   | Metas financeiras                     | Concluída e aprovada  |
+| 12   | Testes de segurança e funcionamento   | Concluída e aprovada  |
+| 13   | Publicação e configuração de produção | Concluída, em revisão |
 
 ## Fase 13 — itens
 
-| Item                                                                                           | Status                                          |
-| ---------------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| Definir o projeto Supabase de produção (P9: o projeto atual)                                   | Concluído                                       |
-| Definir o endereço do app (P10: endereço gratuito .vercel.app)                                 | Concluído                                       |
-| Definir o envio de e-mails do Auth (P11: padrão do Supabase durante a validação)               | Concluído                                       |
-| Aplicar as migrations e publicar a Edge Function `delete-account` (Verify JWT ligado)          | Concluído (workflow D-73)                       |
-| Aceitar o link do modelo de e-mail padrão do Supabase (D-74)                                   | Concluído                                       |
-| Corrigir o erro do painel em produção: permissões explícitas da API (D-75)                     | Em andamento                                    |
-| Configurar o Auth na nuvem: URLs, token de 600 s, senha mínima, confirmação, modelos de e-mail | Concluído (modelos de e-mail adiados, P11/D-74) |
-| Revogar a chave legada HS256                                                                   | Pendente                                        |
-| Publicar na Vercel com as variáveis de ambiente (sem `NEXT_PUBLIC_`)                           | Concluído (https://financas-do-noia.vercel.app) |
-| Verificação em produção: cadastro, login, isolamento entre usuários, cabeçalhos e exclusão     | Pendente                                        |
+| Item                                                                                           | Status                                                                   |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Definir o projeto Supabase de produção (P9: o projeto atual)                                   | Concluído                                                                |
+| Definir o endereço do app (P10: endereço gratuito .vercel.app)                                 | Concluído                                                                |
+| Definir o envio de e-mails do Auth (P11: padrão do Supabase durante a validação)               | Concluído                                                                |
+| Aplicar as migrations e publicar a Edge Function `delete-account` (Verify JWT ligado)          | Concluído (workflow D-73)                                                |
+| Aceitar o link do modelo de e-mail padrão do Supabase (D-74)                                   | Concluído                                                                |
+| Corrigir o erro do painel em produção: permissões explícitas da API (D-75)                     | Concluído                                                                |
+| Configurar o Auth na nuvem: URLs, token de 600 s, senha mínima, confirmação, modelos de e-mail | Concluído (modelos de e-mail adiados, P11/D-74)                          |
+| Revogar a chave legada HS256                                                                   | Concluído (chaves legadas anon/service_role desativadas)                 |
+| Publicar na Vercel com as variáveis de ambiente (sem `NEXT_PUBLIC_`)                           | Concluído (https://financas-do-noia.vercel.app)                          |
+| Verificação em produção: cadastro, login, painel, cabeçalhos e exclusão                        | Concluído (isolamento entre 2 usuários fica para depois do SMTP próprio) |
+
+### Validações da Fase 13 (15/12/2026)
+
+| Validação                                             | Resultado                                                                |
+| ----------------------------------------------------- | ------------------------------------------------------------------------ |
+| Workflow "Publicar no Supabase", modo aplicar         | OK: 11 migrations e depois a 12ª (D-75), função publicada, 401 sem login |
+| Páginas públicas em produção                          | OK: 200, privadas levam ao login, sem bloqueio de CSP                    |
+| Cabeçalhos em produção                                | OK: CSP com nonce, HSTS, X-Frame-Options DENY, nosniff                   |
+| Cadastro e confirmação por e-mail (link padrão, D-74) | OK, testado pelo responsável                                             |
+| Painel após login (permissões D-75)                   | OK, testado pelo responsável                                             |
+| Login após revogar a HS256                            | OK, testado pelo responsável                                             |
+| Função de exclusão com senha errada                   | OK: "Senha incorreta. Nada foi apagado."                                 |
+| Testes locais com o banco igual à nuvem               | pgTAP 236/236, unitários 180/180, Playwright 114/114                     |
 
 Observação (pesquisa de 15/12/2026): o servidor de e-mail padrão do Supabase só entrega para membros da equipe do projeto, com limite de 2 mensagens por hora, e não é indicado para produção ([documentação](https://supabase.com/docs/guides/auth/auth-smtp)). Para que qualquer pessoa consiga confirmar o cadastro e recuperar a senha, a produção precisa de um provedor de SMTP próprio.
 
@@ -383,16 +396,14 @@ Supabase local: PostgreSQL 17.12.
 
 ## Pendências que dependem de você
 
-1. **Lembrete (adiado para a Fase 13, a pedido do usuário):** no projeto Supabase, ajustar o "Access token expiry time" para 600 segundos (D-24/D-26). Até lá, o logout continua valendo de imediato nas páginas (o proxy usa `getUser`), mas um token copiado vale por até 1 hora nas chamadas diretas ao banco.
-2. Antes de usar o app com o Supabase na nuvem (o mais tardar na Fase 13): aplicar as migrations e as configurações de Auth (confirmação de e-mail, senha mínima de 8, senha atual na troca, modelos de e-mail, URLs de redirecionamento). Os passos serão entregues no momento de conectar.
+1. Feito na Fase 13: "Access token expiry time" em 600 segundos.
+2. Feito na Fase 13: migrations e configurações de Auth aplicadas na nuvem; modelos de e-mail aguardam o SMTP próprio (P11).
 
 ## Pendências técnicas registradas
 
-- Antes de abrir o cadastro a outras pessoas (P11): configurar SMTP próprio com um Gmail dedicado e senha de app.
-
+- Antes de abrir o cadastro a outras pessoas (P11): configurar SMTP próprio com um Gmail dedicado e senha de app, aplicar os modelos de `supabase/templates/` (links passam a valer em qualquer navegador) e conferir em produção o isolamento entre dois usuários.
+- Toda tabela ou view nova precisa de GRANT explícito na própria migration (D-75); o teste `15_api_grants` cobra isso.
 - Recomendado ativar Dependency graph e Dependabot alerts no repositório (gratuito, feito por você no GitHub).
-- Revogar a chave legada HS256 do projeto Supabase: nenhum código do app depende dela (fazer junto com a configuração da nuvem).
-- Todas as decisões T1 a T4 e P1 a P8 estão aprovadas.
-- Na publicação (Fase 13): manter o limite de 4 MB por arquivo de extrato (T3), que cabe no padrão da Vercel sem configuração extra.
-- Na publicação (Fase 13): publicar a Edge Function (`supabase functions deploy delete-account`), aplicar a migration `20261215001100` e conferir no painel que a função tem "Verify JWT" ligado. A chave secreta já existe dentro das Edge Functions do Supabase; não precisa ser copiada para lugar nenhum.
+- Todas as decisões T1 a T4 e P1 a P12 estão aprovadas.
+- Limite de 4 MB por arquivo de extrato (T3) mantido; cabe no padrão da Vercel.
 - Informação do Security Advisor (desempenho, não segurança): chaves estrangeiras compostas sem índice próprio. Não pesa com o volume atual; avaliar índices se as tabelas crescerem muito.

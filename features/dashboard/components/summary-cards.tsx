@@ -74,7 +74,7 @@ export function SummaryCards({ balance, current, previous, previousMonth }: Summ
   );
 }
 
-function pendingNote(pendingCents: number, label: string): string {
+export function pendingNote(pendingCents: number, label: string): string {
   return pendingCents > 0 ? `${formatCents(pendingCents)} ainda ${label}.` : "Nada pendente.";
 }
 
@@ -86,7 +86,7 @@ type StatCardProps = {
   highlight?: boolean;
 };
 
-function StatCard({ label, value, footnote, comparison, highlight }: StatCardProps) {
+export function StatCard({ label, value, footnote, comparison, highlight }: StatCardProps) {
   return (
     <section
       aria-label={label}

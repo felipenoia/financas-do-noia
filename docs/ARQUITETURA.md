@@ -156,6 +156,14 @@ Estrutura aprovada no planejamento, criada à medida que cada fase começa: cód
 - Limite de envio: 4 MB por arquivo e 5.000 movimentações (T3); `bodySizeLimit` das Server Actions em 4,4 MB no `next.config.ts`.
 - Testes: unitários em `tests/unit/import-parsers.test.ts` com arquivos fictícios em `tests/fixtures/import/`, pgTAP `08_import` e Playwright `import.spec.ts`.
 
+## Relatórios (Fase 9)
+
+- `features/reports/`: `filters.ts` (filtros e abas na URL, períodos; funções puras), `compare.ts` (comparação por categoria), `queries.ts` (leituras no servidor) e componentes de cada aba.
+- Página `/relatorios`: filtros (mês, ano, categoria, conta) e abas Mensal, Por categoria, Evolução e Comparar períodos (D-56).
+- Banco (migration `20261215000700`): view `monthly_account_summary` (security_invoker) e função `balance_history()` (INVOKER, `search_path` vazio, sem EXECUTE para `anon`) (D-54, D-55).
+- Cálculos sobre as linhas agregadas reaproveitam `features/dashboard/summary.ts`, para os totais serem os mesmos do painel.
+- Testes: unitários em `tests/unit/reports.test.ts`, pgTAP `09_reports` e Playwright `reports.spec.ts`.
+
 ## Tema e layout
 
 - Paleta em variáveis CSS no `:root` de `app/globals.css` (D-16). Tema escuro padrão.

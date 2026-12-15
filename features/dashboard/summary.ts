@@ -121,9 +121,23 @@ export function expensesByCategory(
   month: MonthKey,
   categories: readonly CategoryInfo[],
 ): CategorySlice[] {
+  return totalsByCategory(rows, [month], "expense", categories);
+}
+
+/**
+ * Receitas ou despesas dos meses indicados agrupadas por categoria, da maior
+ * para a menor. `share` é a fração do total do tipo nesses meses.
+ */
+export function totalsByCategory(
+  rows: readonly SummaryRow[],
+  months: readonly MonthKey[],
+  type: FlowType,
+  categories: readonly CategoryInfo[],
+): CategorySlice[] {
+  const wanted = new Set(months);
   const totals = new Map<string, number>();
   for (const row of rows) {
-    if (row.month !== month || row.type !== "expense") continue;
+    if (!wanted.has(row.month) || row.type !== type) continue;
     const key = row.categoryId ?? UNCATEGORIZED_ID;
     totals.set(key, (totals.get(key) ?? 0) + row.totalCents);
   }
@@ -143,4 +157,25 @@ export function expensesByCategory(
       };
     })
     .sort((a, b) => b.totalCents - a.totalCents || a.name.localeCompare(b.name, "pt-BR"));
+}
+
+/** Totais somados de vários meses, com as mesmas regras de monthTotals (P2). */
+export function periodTotals(
+  rows: readonly SummaryRow[],
+  months: readonly MonthKey[],
+): MonthTotals {
+  const total: MonthTotals = {
+    income: emptyFlow(),
+    expense: emptyFlow(),
+    resultCents: 0,
+  };
+  for (const month of new Set(months)) {
+    const monthly = monthTotals(rows, month);
+    total.income.totalCents += monthly.income.totalCents;
+    total.income.pendingCents += monthly.income.pendingCents;
+    total.expense.totalCents += monthly.expense.totalCents;
+    total.expense.pendingCents += monthly.expense.pendingCents;
+    total.resultCents += monthly.resultCents;
+  }
+  return total;
 }

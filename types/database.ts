@@ -704,6 +704,42 @@ export type Database = {
         ComputedFields: never;
         Relationships: [];
       };
+      monthly_account_summary: {
+        Row: {
+          account_id: string;
+          category_id: string | null;
+          month: string | null;
+          status: string;
+          total_cents: number | null;
+          transaction_count: number | null;
+          type: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "transactions_account_id_user_id_fkey";
+            columns: ["account_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "account_balances";
+            referencedColumns: ["account_id", "user_id"];
+          },
+          {
+            foreignKeyName: "transactions_account_id_user_id_fkey";
+            columns: ["account_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "accounts";
+            referencedColumns: ["id", "user_id"];
+          },
+          {
+            foreignKeyName: "transactions_category_id_user_id_fkey";
+            columns: ["category_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id", "user_id"];
+          },
+        ];
+      };
       monthly_summary: {
         Row: {
           category_id: string | null;
@@ -727,6 +763,13 @@ export type Database = {
       };
     };
     Functions: {
+      balance_history: {
+        Args: { p_account_id?: string; p_first_month: string; p_last_month: string };
+        Returns: {
+          balance_cents: number;
+          month: string;
+        }[];
+      };
       confirm_import: {
         Args: {
           p_account_id: string;

@@ -1,4 +1,5 @@
-import { LogOut } from "lucide-react";
+import { ChevronRight, LogOut } from "lucide-react";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { navItems } from "@/components/layout/nav-items";
@@ -22,12 +23,19 @@ export default function SettingsPage() {
     <>
       <PageHeader
         title={navItems.settings.label}
-        description="Seus dados, sua senha e suas sessões. Categorias, contas e preferências chegam nas próximas etapas."
+        description="Seus dados, sua senha, suas categorias e suas sessões."
       />
       <div className="grid max-w-2xl gap-6">
         <Suspense fallback={<Skeleton className="h-64 w-full rounded-2xl" />}>
           <ProfileSection />
         </Suspense>
+
+        <SectionCard title="Organização" description="Como suas movimentações são classificadas.">
+          <nav aria-label="Organização" className="-mx-2 flex flex-col">
+            <SettingsLink href="/configuracoes/categorias" label="Categorias" />
+            <SettingsLink href="/contas" label="Contas" />
+          </nav>
+        </SectionCard>
 
         <SectionCard title="Senha" description="Para trocar, confirme sua senha atual.">
           <ActionForm
@@ -89,5 +97,17 @@ async function ProfileSection() {
         fields={[{ name: "fullName", label: "Nome", type: "text", autoComplete: "name" }]}
       />
     </SectionCard>
+  );
+}
+
+function SettingsLink({ href, label }: { href: string; label: string }) {
+  return (
+    <Link
+      href={href}
+      className="flex items-center justify-between rounded-lg px-2 py-2.5 text-sm font-medium outline-none hover:bg-secondary/60 focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {label}
+      <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
+    </Link>
   );
 }

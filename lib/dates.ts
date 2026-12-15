@@ -117,3 +117,13 @@ export function formatDate(isoDate: string): string {
 export function capitalizeFirst(text: string): string {
   return text.charAt(0).toLocaleUpperCase("pt-BR") + text.slice(1);
 }
+
+/** Confere se é uma data real no formato "AAAA-MM-DD" (recusa 2026-02-30). */
+export function isIsoDate(value: string): boolean {
+  const match = ISO_DATE_PATTERN.exec(value);
+  if (!match) return false;
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  if (year < MIN_YEAR || year > MAX_YEAR) return false;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}

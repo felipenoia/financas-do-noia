@@ -4,17 +4,34 @@ import { buttonVariants } from "@/components/ui/button";
 import { addMonths, capitalizeFirst, formatMonthLong, type MonthKey } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
-type PeriodNavProps = { month: MonthKey; currentMonth: MonthKey };
+type PeriodNavProps = {
+  month: MonthKey;
+  currentMonth: MonthKey;
+  /** Página do seletor (ex.: "/painel"). */
+  basePath: string;
+  /** Outros filtros a manter na URL ao trocar de mês. */
+  params?: Record<string, string>;
+};
 
-export function dashboardHref(month: MonthKey, currentMonth: MonthKey): string {
-  return month === currentMonth ? "/painel" : `/painel?mes=${month}`;
+/** Endereço da página para um mês; o mês atual não aparece na URL. */
+export function periodHref(
+  basePath: string,
+  month: MonthKey | null,
+  params: Record<string, string> = {},
+): string {
+  const query = new URLSearchParams(params);
+  if (month) query.set("mes", month);
+  const search = query.toString();
+  return search ? `${basePath}?${search}` : basePath;
 }
 
 /**
- * Seletor de período do painel. Usa links comuns (o mês vai na URL), então
+ * Seletor de mês (painel e movimentações). Usa links comuns (o mês vai na URL), então
  * funciona sem JavaScript e o botão "voltar" do navegador volta ao mês anterior.
  */
-export function PeriodNav({ month, currentMonth }: PeriodNavProps) {
+export function PeriodNav({ month, currentMonth, basePath, params }: PeriodNavProps) {
+  const href = (target: MonthKey) =>
+    periodHref(basePath, target === currentMonth ? null : target, params);
   const previous = addMonths(month, -1);
   const next = addMonths(month, 1);
   const iconButton = cn(buttonVariants({ variant: "outline", size: "icon-lg" }), "rounded-xl");
@@ -22,7 +39,7 @@ export function PeriodNav({ month, currentMonth }: PeriodNavProps) {
   return (
     <nav aria-label="Período" className="flex items-center gap-2">
       <Link
-        href={dashboardHref(previous, currentMonth)}
+        href={href(previous)}
         className={iconButton}
         aria-label={`Mês anterior: ${formatMonthLong(previous)}`}
       >
@@ -36,7 +53,7 @@ export function PeriodNav({ month, currentMonth }: PeriodNavProps) {
         {capitalizeFirst(formatMonthLong(month))}
       </p>
       <Link
-        href={dashboardHref(next, currentMonth)}
+        href={href(next)}
         className={iconButton}
         aria-label={`Próximo mês: ${formatMonthLong(next)}`}
       >
@@ -44,7 +61,7 @@ export function PeriodNav({ month, currentMonth }: PeriodNavProps) {
       </Link>
       {month !== currentMonth ? (
         <Link
-          href="/painel"
+          href={href(currentMonth)}
           className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "text-income")}
         >
           Mês atual

@@ -134,6 +134,13 @@ Estrutura aprovada no planejamento, criada à medida que cada fase começa: cód
 - Gráfico com o `chart` do shadcn/ui e Recharts, sem `dangerouslySetInnerHTML` (D-37), com tabela equivalente para leitores de tela.
 - Testes: pgTAP `05_dashboard_views` (security_invoker, P1, P2, P3, isolamento) e Playwright `dashboard.spec.ts`, que cria dados de teste como o próprio usuário (pelo RLS) em `tests/e2e/support/finances.ts`.
 
+## Receitas e despesas (Fase 6)
+
+- `features/transactions/`: `schemas.ts` (Zod; valor digitado em reais vira centavos sem ponto flutuante, `lib/money.ts`), `actions.ts` (criar, editar, excluir, marcar como paga), `queries.ts` (opções e lista do mês), `filters.ts` (filtros da URL em português) e componentes do formulário, da lista e dos filtros.
+- A folha de lançamento rápido (`components/layout/quick-add-sheet.tsx`) carrega contas e categorias ao abrir (D-41) e usa o mesmo formulário da edição.
+- `features/categories/` (página `/configuracoes/categorias`) e `features/accounts/` (cadastro mínimo em `/contas`, D-38).
+- Toda escrita usa a sessão do usuário: RLS, FKs compostas e os gatilhos `check_category_kind` e `prevent_category_kind_change` impedem dados cruzados ou inconsistentes mesmo com o formulário manipulado (testado em `tests/e2e/transactions.spec.ts`).
+
 ## Tema e layout
 
 - Paleta em variáveis CSS no `:root` de `app/globals.css` (D-16). Tema escuro padrão.

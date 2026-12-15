@@ -1,24 +1,64 @@
 # Status do projeto — Finanças do Noia
 
-Última atualização: 14/12/2026 (entrega da Fase 3).
+Última atualização: 15/12/2026 (entrega da Fase 4).
 
 ## Fases
 
-| Fase | Nome                                  | Status               |
-| ---- | ------------------------------------- | -------------------- |
-| 1    | Planejamento e arquitetura            | Concluída e aprovada |
-| 2    | Configuração do projeto               | Concluída e aprovada |
-| 3    | Identidade visual e layout responsivo | Concluída e aprovada |
-| 4    | Banco de dados e autenticação         | Não iniciada         |
-| 5    | Dashboard                             | Não iniciada         |
-| 6    | Receitas e despesas                   | Não iniciada         |
-| 7    | Contas bancárias                      | Não iniciada         |
-| 8    | Importação OFX e CSV                  | Não iniciada         |
-| 9    | Relatórios e gráficos                 | Não iniciada         |
-| 10   | Cartões de crédito                    | Não iniciada         |
-| 11   | Metas financeiras                     | Não iniciada         |
-| 12   | Testes de segurança e funcionamento   | Não iniciada         |
-| 13   | Publicação e configuração de produção | Não iniciada         |
+| Fase | Nome                                  | Status                         |
+| ---- | ------------------------------------- | ------------------------------ |
+| 1    | Planejamento e arquitetura            | Concluída e aprovada           |
+| 2    | Configuração do projeto               | Concluída e aprovada           |
+| 3    | Identidade visual e layout responsivo | Concluída e aprovada           |
+| 4    | Banco de dados e autenticação         | Entregue, aguardando aprovação |
+| 5    | Dashboard                             | Não iniciada                   |
+| 6    | Receitas e despesas                   | Não iniciada                   |
+| 7    | Contas bancárias                      | Não iniciada                   |
+| 8    | Importação OFX e CSV                  | Não iniciada                   |
+| 9    | Relatórios e gráficos                 | Não iniciada                   |
+| 10   | Cartões de crédito                    | Não iniciada                   |
+| 11   | Metas financeiras                     | Não iniciada                   |
+| 12   | Testes de segurança e funcionamento   | Não iniciada                   |
+| 13   | Publicação e configuração de produção | Não iniciada                   |
+
+## Fase 4 — itens
+
+| Item                                                        | Status                         |
+| ----------------------------------------------------------- | ------------------------------ |
+| P1, P3 e P6 decididas                                       | Concluído                      |
+| Protótipo de autenticação: 8 testes de F3                   | Concluído (8 de 8)             |
+| Migrations: 11 tabelas, constraints, índices                | Concluído                      |
+| RLS em todas as tabelas e isolamento A x B                  | Concluído                      |
+| Gatilho de cadastro (perfil + 18 categorias)                | Concluído                      |
+| Gatilhos de integridade (categoria, meta, updated_at)       | Concluído                      |
+| Cadastro, login, recuperação e redefinição de senha, logout | Concluído                      |
+| Proteção das rotas (proxy)                                  | Concluído                      |
+| Perfil: nome, troca de senha, sair de todos os aparelhos    | Concluído                      |
+| Views e funções de negócio                                  | Nas fases 5, 8, 10 e 11 (D-27) |
+
+### Validações da Fase 4 (15/12/2026)
+
+| Validação                         | Resultado                         |
+| --------------------------------- | --------------------------------- |
+| Tipos, lint, formatação           | OK, 0 erros e 0 avisos            |
+| Testes unitários (Vitest)         | OK, 27 de 27                      |
+| Testes do banco (pgTAP)           | OK, 73 de 73                      |
+| Testes ponta a ponta (Playwright) | OK, 37 de 37                      |
+| Teste do build com server-only    | OK, build bloqueado como esperado |
+| Build de produção                 | OK                                |
+| Dependências                      | 0 vulnerabilidades                |
+
+### F3 — testes do protótipo de autenticação
+
+| Teste                                              | Resultado                                                  |
+| -------------------------------------------------- | ---------------------------------------------------------- |
+| 1. Atributos dos cookies                           | OK                                                         |
+| 2. Renovação após o vencimento                     | OK                                                         |
+| 3. Renovações simultâneas                          | OK                                                         |
+| 4. Aba antiga com formulário                       | OK                                                         |
+| 5. Logout e cookie antigo                          | OK, após a decisão D-26 (antes: acesso até o token vencer) |
+| 6. CSRF em Server Action                           | OK                                                         |
+| 7. Links de e-mail em outro navegador              | OK                                                         |
+| 8. Cliente de servidor no navegador quebra o build | OK                                                         |
 
 ## Fase 3 — itens
 
@@ -112,13 +152,13 @@ Supabase local: PostgreSQL 17.12.
 
 ## Pendências que dependem de você
 
-Nenhuma. Aguardando autorização para iniciar a Fase 4.
+1. No projeto Supabase de desenvolvimento, ajustar a validade do token para 600 segundos (D-24/D-26).
+2. Antes de usar o app com o Supabase na nuvem (o mais tardar na Fase 13): aplicar as migrations e as configurações de Auth (confirmação de e-mail, senha mínima de 8, senha atual na troca, modelos de e-mail, URLs de redirecionamento). Os passos serão entregues no momento de conectar.
 
 ## Pendências técnicas registradas
 
 - Recomendado ativar Dependency graph e Dependabot alerts no repositório (gratuito, feito por você no GitHub).
-- Na Fase 4, quando nenhum código depender mais dela, revogar a chave legada HS256 do projeto Supabase.
+- Revogar a chave legada HS256 do projeto Supabase: nenhum código do app depende dela (fazer junto com a configuração da nuvem).
+- Decidir P2 (pendentes nos totais e no saldo) antes da Fase 5.
 - Ativar o lançamento rápido (folha do "+") na Fase 6.
-- Proteger as rotas da área logada e levar `/` ao login na Fase 4.
-- Reavaliar `cacheComponents` com páginas autenticadas (Fase 4, D-08).
 - Decisões T1, T3 e T4 e pendências P1 a P8 (ver DECISOES.md e o planejamento).

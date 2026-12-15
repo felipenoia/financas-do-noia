@@ -38,47 +38,62 @@ O modelo está em `.env.example`. Os valores reais ficam em `.env.local` (ignora
 
 ## Estrutura de pastas
 
-Estado atual (Fase 3):
+Estado atual (Fase 4):
 
 ```
 app/
-  layout.tsx           Raiz: fonte, tema escuro, metadados
-  page.tsx             Redireciona para /painel
-  not-found.tsx        Página 404 em português
-  globals.css          Paleta e tokens do tema
-  (app)/               Área logada (proteção por login na Fase 4)
-    layout.tsx         Barra lateral, topo e barra inferior
-    loading.tsx        Esqueleto de carregamento
-    painel/ movimentacoes/ contas/ cartoes/ relatorios/ metas/ importar/ configuracoes/
+  layout.tsx, page.tsx, not-found.tsx, globals.css
+  (public)/            entrar, cadastro, recuperar-senha, redefinir-senha
+  (app)/               Área logada (painel, movimentacoes, contas, cartoes,
+                       relatorios, metas, importar, configuracoes)
+  auth/confirm/        Recebe os links de e-mail (token_hash)
+proxy.ts               Renova a sessão e protege as rotas
 components/
-  layout/              Barra lateral, barra inferior, topo, marca, lista de destinos
-  shared/              PageHeader, EmptyState, MoneyText, ComingSoonPage
-  ui/                  shadcn/ui: button, sheet, skeleton
-lib/                   utils.ts (cn), money.ts (centavos → R$)
-supabase/              config.jsonc da Supabase CLI
+  layout/              Barra lateral, barra inferior, topo, marca, botão Sair
+  shared/              ActionForm, FormField, FormMessage, PageHeader, EmptyState,
+                       SectionCard, MoneyText, AuthHeading, ComingSoonPage
+  ui/                  shadcn/ui: button, input, label, sheet, skeleton
+features/
+  auth/                Server Actions, validação (Zod) e mensagens de erro
+  profile/             Perfil, troca de senha, sair de todos os aparelhos
+lib/
+  env.ts               Variáveis de ambiente validadas (server-only)
+  supabase/            Cliente de servidor, renovação de sessão, atributos de cookie
+  auth/                Rotas públicas/privadas, proteção do parâmetro next
+  forms/               Estado padrão dos formulários
+  money.ts, utils.ts
+types/database.ts      Tipos gerados do banco
+supabase/
+  config.jsonc         Configuração local (Auth, portas, modelos de e-mail)
+  migrations/          SQL versionado
+  templates/           E-mails de confirmação e recuperação em português
+  tests/database/      Testes pgTAP (RLS, isolamento A x B, gatilhos)
 tests/unit/            Vitest
-tests/e2e/             Playwright (inclui layout em 375, 768 e 1440 px)
-docs/                  ARQUITETURA, DECISOES e STATUS
-.github/workflows/     Varredura de segredos (Gitleaks)
+tests/e2e/             Playwright (autenticação, F3, layout)
+tests/build/           Teste do server-only (F3, teste 8)
 ```
 
 Estrutura aprovada no planejamento, criada à medida que cada fase começa: código organizado por funcionalidade em `features/` (transactions, accounts, categories, cards, goals, reports, dashboard, profile, import), rotas em `app/(public)/` e `app/(app)/`, componentes reutilizáveis em `components/shared/`, cliente de servidor em `lib/supabase/server.ts`, utilitários de dinheiro e datas em `lib/`, tipos gerados em `types/database.ts`, e `supabase/migrations/`, `supabase/functions/delete-account/` e `supabase/tests/`.
 
 ## Ferramentas de qualidade
 
-| Comando                | O que faz                                                    |
-| ---------------------- | ------------------------------------------------------------ |
-| `npm run dev`          | Servidor de desenvolvimento                                  |
-| `npm run build`        | Build de produção                                            |
-| `npm run start`        | Sobe o build de produção                                     |
-| `npm run typecheck`    | Gera os tipos de rota do Next (`next typegen`) e roda `tsc`  |
-| `npm run lint`         | ESLint sem tolerância a avisos                               |
-| `npm run format:check` | Confere a formatação do Prettier                             |
-| `npm run format`       | Aplica a formatação do Prettier                              |
-| `npm test`             | Testes unitários (Vitest)                                    |
-| `npm run test:e2e`     | Testes ponta a ponta (Playwright; faz build e sobe na 3100)  |
-| `npm run check`        | typecheck + lint + format:check + test                       |
-| `npm run supabase:*`   | `start`, `stop` e `status` do Supabase local (requer Docker) |
+| Comando                    | O que faz                                                        |
+| -------------------------- | ---------------------------------------------------------------- |
+| `npm run dev`              | Servidor de desenvolvimento                                      |
+| `npm run build`            | Build de produção                                                |
+| `npm run start`            | Sobe o build de produção                                         |
+| `npm run typecheck`        | Gera os tipos de rota do Next (`next typegen`) e roda `tsc`      |
+| `npm run lint`             | ESLint sem tolerância a avisos                                   |
+| `npm run format:check`     | Confere a formatação do Prettier                                 |
+| `npm run format`           | Aplica a formatação do Prettier                                  |
+| `npm test`                 | Testes unitários (Vitest)                                        |
+| `npm run test:e2e`         | Testes ponta a ponta (Playwright; faz build e sobe na 3100)      |
+| `npm run check`            | typecheck + lint + format:check + test                           |
+| `npm run supabase:*`       | `start`, `stop` e `status` do Supabase local (requer Docker)     |
+| `npm run db:reset`         | Recria o banco local aplicando as migrations                     |
+| `npm run db:types`         | Gera `types/database.ts` a partir do banco local                 |
+| `npm run test:db`          | Testes pgTAP do banco (RLS, isolamento, gatilhos)                |
+| `npm run test:build-guard` | Confirma que o build bloqueia o cliente de servidor no navegador |
 
 ### Regras de ESLint específicas do projeto
 
@@ -90,6 +105,25 @@ Estrutura aprovada no planejamento, criada à medida que cada fase começa: cód
 ### TypeScript
 
 `strict: true`, `target` ES2022 (D-22), mais `noUncheckedIndexedAccess`, `noImplicitOverride` e `forceConsistentCasingInFileNames`.
+
+## Autenticação (Fase 4)
+
+- Tudo no servidor com `@supabase/ssr`; não existe cliente Supabase no navegador.
+- Cookies de sessão com HttpOnly, SameSite=Lax e Secure em HTTPS, forçados em `lib/supabase/cookie-options.ts`.
+- `proxy.ts` roda em toda requisição de página: renova a sessão e valida com `getUser()` (D-26). Sem sessão, a área logada leva a `/entrar?next=...`; com sessão, as telas de login levam ao painel.
+- Server Actions conferem a sessão de novo: `getClaims()` nas operações comuns e `getUser()` nas sensíveis (troca e redefinição de senha).
+- Cadastro com confirmação de e-mail; links com `token_hash` em `/auth/confirm`, que funcionam em outro aparelho.
+- Mensagem de login genérica e respostas iguais para e-mail existente ou não (cadastro e recuperação).
+- O parâmetro `next` só aceita caminhos internos (sem redirecionamento para outro site).
+
+## Banco de dados (Fase 4)
+
+- 11 tabelas com UUID, `user_id` dono (cascata só para `auth.users`), dinheiro em centavos (`bigint`), FKs compostas `(id, user_id)` e checks por tipo (R8).
+- RLS em todas as tabelas, com políticas só para `authenticated`; o papel anônimo não tem privilégio nenhum.
+- Única função SECURITY DEFINER: `private.handle_new_user()` (perfil + 18 categorias). Demais funções são INVOKER com `search_path` vazio e EXECUTE revogado.
+- Gatilhos de integridade: categoria do tipo certo, saldo de meta não negativo, `updated_at`.
+- Views e funções de negócio entram na fase de cada uma (D-27).
+- Testes pgTAP (`npm run test:db`): regras estruturais de segurança, gatilho de cadastro, isolamento A x B nas 11 tabelas e integridade.
 
 ## Tema e layout
 
@@ -107,12 +141,12 @@ O `next.config.ts` mantém os padrões gerados pelo `create-next-app@16.5.1`:
 - `cacheComponents: true` e `partialPrefetching: true`.
 - Regra do Turbopack para processar CSS com `@tailwindcss/turbopack`.
 
-O comportamento de cache com páginas autenticadas será reavaliado na Fase 4 (ver DECISOES.md, D-08).
+Dados do usuário são sempre renderizados por requisição (`connection()` no cliente de servidor, D-28).
 
 ## Supabase local
 
 - Configuração em `supabase/config.jsonc` (formato da CLI 3.x).
 - Portas: API 54321, banco 54322, Studio 54323, Mailpit 54324.
-- `jwt_expiry`: 3600 segundos.
+- `jwt_expiry`: 120 segundos localmente (D-24); 600 na nuvem.
 - Assinatura JWT local: a CLI 3.6.0 gera por padrão uma chave **assimétrica ES256** (verificado pelo endpoint JWKS local). `signing_keys_path` não está definido.
 - As chaves exibidas por `supabase start` são chaves de demonstração locais e não devem ser usadas fora da máquina de desenvolvimento.

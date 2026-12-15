@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { signIn } from "./support/auth";
+import { createConfirmedUser } from "./support/local-supabase";
 
 // Critério da Fase 3: layout revisado em 375 px, 768 px e 1440 px.
 const viewports = [
@@ -19,6 +21,11 @@ const routes = [
 ] as const;
 
 const screenshotDir = process.env.SCREENSHOT_DIR;
+
+// Toda a área é logada desde a Fase 4.
+test.beforeEach(async ({ page }) => {
+  await signIn(page, await createConfirmedUser());
+});
 
 /** Espera as transições de abertura terminarem antes de capturar a tela. */
 async function settle(page: Page) {

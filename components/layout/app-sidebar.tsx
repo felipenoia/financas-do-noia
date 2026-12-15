@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Brand } from "./brand";
 import { NavLink } from "./nav-link";
 import { sidebarFooterItems, sidebarItems } from "./nav-items";
+import { SignOutButton } from "./sign-out-button";
 
 // Barra lateral fixa: compacta (só ícones) em tablets e completa a partir de 1024 px.
 // Escondida no celular, onde a navegação é a barra inferior.
@@ -26,6 +27,7 @@ export function AppSidebar() {
         {sidebarFooterItems.map((item) => (
           <NavLink key={item.href} item={item} variant="sidebar" />
         ))}
+        <SignOutButton variant="sidebar" />
       </nav>
     </aside>
   );

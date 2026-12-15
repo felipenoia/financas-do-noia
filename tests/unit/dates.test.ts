@@ -6,10 +6,12 @@ import {
   formatDate,
   formatMonthLong,
   formatMonthShort,
+  maskBrDate,
   monthRange,
   monthsEndingAt,
   parseMonthKey,
   todayIso,
+  toIsoDate,
 } from "@/lib/dates";
 
 describe("datas no fuso de São Paulo", () => {
@@ -67,5 +69,25 @@ describe("formatação", () => {
     expect(formatMonthLong("2026-03")).toBe("março de 2026");
     expect(formatMonthShort("2026-03")).toBe("mar");
     expect(capitalizeFirst(formatMonthLong("2026-12"))).toBe("Dezembro de 2026");
+  });
+});
+
+describe("datas digitadas em DD/MM/AAAA", () => {
+  it("converte para AAAA-MM-DD", () => {
+    expect(toIsoDate("14/12/2026")).toBe("2026-12-14");
+    expect(toIsoDate(" 01/02/2027 ")).toBe("2027-02-01");
+    expect(toIsoDate("2026-12-14")).toBe("2026-12-14");
+  });
+  it("recusa datas inexistentes ou incompletas", () => {
+    for (const value of ["30/02/2026", "14/13/2026", "1/12/2026", "14/12/26", "", "abc"]) {
+      expect(toIsoDate(value)).toBeNull();
+    }
+  });
+  it("a máscara insere as barras e descarta o resto", () => {
+    expect(maskBrDate("1")).toBe("1");
+    expect(maskBrDate("141")).toBe("14/1");
+    expect(maskBrDate("14122026")).toBe("14/12/2026");
+    expect(maskBrDate("14/12/2026999")).toBe("14/12/2026");
+    expect(maskBrDate("ab14-12")).toBe("14/12");
   });
 });

@@ -226,10 +226,14 @@ O "+" abre a folha com o valor já focado, tipo despesa, situação paga, data d
 
 A folha de lançamento fica no layout. Contas e categorias são lidas por uma Server Action de leitura a cada abertura, para refletir na hora o que acabou de ser cadastrado, sem buscar esses dados em todas as páginas.
 
-### D-42 — Campo de data nativo
+### D-42 — Campo de data nativo (substituída pela D-44)
 
 As datas dos formulários usam o seletor nativo do navegador (`type="date"`), que no celular abre o calendário do sistema. O formato exibido segue o idioma do aparelho: em português aparece DD/MM/AAAA. O valor enviado ao servidor é sempre AAAA-MM-DD. Nas capturas automáticas, o navegador de teste roda em inglês e mostra MM/DD/AAAA.
 
 ### D-43 — Formulários sem React Hook Form e avisos na própria tela
 
 Mantida a abordagem da D-25: formulários com Server Actions e `useActionState`, validação com Zod no servidor e erros ao lado de cada campo. As mensagens de sucesso e erro de ações de lista (excluir, marcar como paga, arquivar) aparecem numa região anunciada a leitores de tela no topo da lista, sem biblioteca de notificações.
+
+### D-44 — Datas sempre em DD/MM/AAAA (aprovada em 15/12/2026)
+
+A pedido do responsável ("a data pode deixar padrão português, DD/MM/AAAA"), os campos de data deixaram de usar o seletor nativo do navegador. Agora são campos de texto com máscara DD/MM/AAAA (barras automáticas, teclado numérico no celular), iguais em qualquer aparelho. O servidor aceita DD/MM/AAAA, recusa datas inexistentes (como 31/02) e grava AAAA-MM-DD no banco.

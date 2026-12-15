@@ -3,12 +3,13 @@
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useEffect, useId, useRef, useState } from "react";
+import { DateField } from "@/components/shared/date-field";
 import { FormField } from "@/components/shared/form-field";
 import { FormMessage } from "@/components/shared/form-message";
 import { SelectField } from "@/components/shared/select-field";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { todayIso } from "@/lib/dates";
+import { formatDate, todayIso } from "@/lib/dates";
 import { initialFormState } from "@/lib/forms/form-state";
 import { centsToInput } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -185,12 +186,11 @@ export function TransactionForm({ options, initial, onSaved }: TransactionFormPr
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <FormField
+        <DateField
           id={`${formId}-date`}
           name="occurredOn"
           label="Data"
-          type="date"
-          defaultValue={values?.occurredOn ?? initial?.occurredOn ?? today}
+          defaultValue={values?.occurredOn ?? formatDate(initial?.occurredOn ?? today)}
           errors={fieldErrors?.occurredOn}
         />
         <Segmented
@@ -220,22 +220,20 @@ export function TransactionForm({ options, initial, onSaved }: TransactionFormPr
 
       <div id={`${formId}-mais`} hidden={!moreOpen} className="flex flex-col gap-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormField
+          <DateField
             id={`${formId}-due`}
             name="dueOn"
             label="Vencimento"
-            type="date"
-            defaultValue={values?.dueOn ?? initial?.dueOn ?? ""}
+            defaultValue={values?.dueOn ?? (initial?.dueOn ? formatDate(initial.dueOn) : "")}
             errors={fieldErrors?.dueOn}
           />
           {status === "paid" ? (
-            <FormField
+            <DateField
               id={`${formId}-paid`}
               name="paidOn"
               label={type === "expense" ? "Data do pagamento" : "Data do recebimento"}
-              type="date"
               hint="Vazio: a mesma data da movimentação."
-              defaultValue={values?.paidOn ?? initial?.paidOn ?? ""}
+              defaultValue={values?.paidOn ?? (initial?.paidOn ? formatDate(initial.paidOn) : "")}
               errors={fieldErrors?.paidOn}
             />
           ) : null}

@@ -127,3 +127,25 @@ export function isIsoDate(value: string): boolean {
   const date = new Date(Date.UTC(year, month - 1, day));
   return date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
+
+const BR_DATE_PATTERN = /^(\d{2})\/(\d{2})\/(\d{4})$/;
+
+/**
+ * Converte a data digitada no formulário para "AAAA-MM-DD". Aceita
+ * DD/MM/AAAA (formato do app) e também AAAA-MM-DD. Devolve null se não for
+ * uma data real.
+ */
+export function toIsoDate(value: string): string | null {
+  const text = value.trim();
+  const br = BR_DATE_PATTERN.exec(text);
+  const iso = br ? `${br[3]}-${br[2]}-${br[1]}` : text;
+  return isIsoDate(iso) ? iso : null;
+}
+
+/** Máscara de digitação: mantém só dígitos e insere as barras (DD/MM/AAAA). */
+export function maskBrDate(input: string): string {
+  const digits = input.replace(/\D/g, "").slice(0, 8);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+}

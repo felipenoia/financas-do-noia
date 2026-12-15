@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isIsoDate } from "@/lib/dates";
+import { toIsoDate } from "@/lib/dates";
 import { MAX_AMOUNT_CENTS, parseAmountToCents } from "@/lib/money";
 
 // Validação de receitas e despesas, usada no servidor (Server Actions).
@@ -8,14 +8,27 @@ import { MAX_AMOUNT_CENTS, parseAmountToCents } from "@/lib/money";
 export const flowTypes = ["expense", "income"] as const;
 export type FlowType = (typeof flowTypes)[number];
 
-const isoDate = (message: string) => z.string().trim().refine(isIsoDate, { message });
+// Datas chegam em DD/MM/AAAA (D-44) e saem como AAAA-MM-DD para o banco.
+const isoDate = (message: string) =>
+  z.string().transform((value, ctx) => {
+    const iso = toIsoDate(value);
+    if (iso === null) {
+      ctx.addIssue({ code: "custom", message });
+      return z.NEVER;
+    }
+    return iso;
+  });
 
 const optionalIsoDate = (message: string) =>
-  z
-    .string()
-    .trim()
-    .transform((value) => (value === "" ? null : value))
-    .refine((value) => value === null || isIsoDate(value), { message });
+  z.string().transform((value, ctx) => {
+    if (value.trim() === "") return null;
+    const iso = toIsoDate(value);
+    if (iso === null) {
+      ctx.addIssue({ code: "custom", message });
+      return z.NEVER;
+    }
+    return iso;
+  });
 
 const amount = z
   .string()
@@ -42,10 +55,10 @@ export const transactionSchema = z
     description: z.string().trim().max(200, "Use até 200 caracteres."),
     categoryId: z.uuid({ message: "Escolha uma categoria." }),
     accountId: z.uuid({ message: "Escolha uma conta." }),
-    occurredOn: isoDate("Informe uma data válida."),
+    occurredOn: isoDate("Informe uma data válida, como 31/12/2026."),
     status: z.enum(["paid", "pending"], { message: "Escolha pago ou pendente." }),
-    dueOn: optionalIsoDate("Informe um vencimento válido."),
-    paidOn: optionalIsoDate("Informe uma data de pagamento válida."),
+    dueOn: optionalIsoDate("Informe um vencimento válido, como 31/12/2026."),
+    paidOn: optionalIsoDate("Informe uma data válida, como 31/12/2026."),
     notes: z
       .string()
       .trim()

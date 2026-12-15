@@ -394,3 +394,7 @@ Opção escolhida: "Usar o projeto atual". O projeto Supabase já existente (o m
 ### P10 — Endereço do app (aprovada em 15/12/2026)
 
 Opção escolhida: "Endereço gratuito .vercel.app". O app usa o endereço gratuito que a Vercel atribui ao projeto, sem domínio próprio. Consequência registrada: sem domínio, o envio de e-mails do Auth fica restrito a provedores que aceitam remetente sem domínio verificado (ver P11). Um domínio próprio pode ser adicionado depois sem mudar o código, só as URLs no Supabase e a variável `SITE_URL`.
+
+### P11 — Envio de e-mails do Auth (aprovada em 15/12/2026)
+
+Opção escolhida: "Padrão do Supabase por enquanto". Nesta fase só o responsável usa o sistema, para validação; o servidor de e-mail padrão do Supabase entrega apenas para membros da equipe do projeto, até 2 mensagens por hora. Antes de abrir o cadastro a outras pessoas, trocar para um Gmail dedicado com senha de app (SMTP próprio), configurado direto no painel do Supabase. Enquanto o SMTP padrão estiver ativo, os modelos de e-mail podem não aceitar personalização em projetos gratuitos ([changelog do Supabase](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier)).

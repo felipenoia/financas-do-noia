@@ -1,24 +1,24 @@
 # Status do projeto — Finanças do Noia
 
-Última atualização: 15/12/2026 (entrega da Fase 6).
+Última atualização: 15/12/2026 (Fase 6 aprovada).
 
 ## Fases
 
-| Fase | Nome                                  | Status                         |
-| ---- | ------------------------------------- | ------------------------------ |
-| 1    | Planejamento e arquitetura            | Concluída e aprovada           |
-| 2    | Configuração do projeto               | Concluída e aprovada           |
-| 3    | Identidade visual e layout responsivo | Concluída e aprovada           |
-| 4    | Banco de dados e autenticação         | Concluída e aprovada           |
-| 5    | Dashboard                             | Concluída e aprovada           |
-| 6    | Receitas e despesas                   | Entregue, aguardando aprovação |
-| 7    | Contas bancárias                      | Não iniciada                   |
-| 8    | Importação OFX e CSV                  | Não iniciada                   |
-| 9    | Relatórios e gráficos                 | Não iniciada                   |
-| 10   | Cartões de crédito                    | Não iniciada                   |
-| 11   | Metas financeiras                     | Não iniciada                   |
-| 12   | Testes de segurança e funcionamento   | Não iniciada                   |
-| 13   | Publicação e configuração de produção | Não iniciada                   |
+| Fase | Nome                                  | Status               |
+| ---- | ------------------------------------- | -------------------- |
+| 1    | Planejamento e arquitetura            | Concluída e aprovada |
+| 2    | Configuração do projeto               | Concluída e aprovada |
+| 3    | Identidade visual e layout responsivo | Concluída e aprovada |
+| 4    | Banco de dados e autenticação         | Concluída e aprovada |
+| 5    | Dashboard                             | Concluída e aprovada |
+| 6    | Receitas e despesas                   | Concluída e aprovada |
+| 7    | Contas bancárias                      | Não iniciada         |
+| 8    | Importação OFX e CSV                  | Não iniciada         |
+| 9    | Relatórios e gráficos                 | Não iniciada         |
+| 10   | Cartões de crédito                    | Não iniciada         |
+| 11   | Metas financeiras                     | Não iniciada         |
+| 12   | Testes de segurança e funcionamento   | Não iniciada         |
+| 13   | Publicação e configuração de produção | Não iniciada         |
 
 ## Fase 6 — itens
 

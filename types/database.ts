@@ -208,6 +208,7 @@ export type Database = {
           installment_number: number | null;
           invoice_id: string;
           kind: string;
+          matched_batch_id: string | null;
           notes: string | null;
           posted_on: string;
           purchase_id: string | null;
@@ -230,6 +231,7 @@ export type Database = {
           installment_number?: number | null;
           invoice_id: string;
           kind: string;
+          matched_batch_id?: string | null;
           notes?: string | null;
           posted_on: string;
           purchase_id?: string | null;
@@ -251,6 +253,7 @@ export type Database = {
           installment_number?: number | null;
           invoice_id?: string;
           kind?: string;
+          matched_batch_id?: string | null;
           notes?: string | null;
           posted_on?: string;
           purchase_id?: string | null;
@@ -300,6 +303,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "invoice_totals";
             referencedColumns: ["invoice_id", "user_id"];
+          },
+          {
+            foreignKeyName: "card_transactions_matched_batch_id_user_id_fkey";
+            columns: ["matched_batch_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "import_batches";
+            referencedColumns: ["id", "user_id"];
           },
           {
             foreignKeyName: "card_transactions_purchase_id_user_id_fkey";
@@ -836,6 +846,23 @@ export type Database = {
         }[];
       };
       card_reference_month_for: { Args: { p_card_id: string; p_date: string }; Returns: string };
+      confirm_card_import: {
+        Args: {
+          p_card_id: string;
+          p_file_name: string;
+          p_file_sha256: string;
+          p_file_type: string;
+          p_invoice_month: string;
+          p_rows: Json;
+          p_rows_total: number;
+        };
+        Returns: {
+          batch_id: string;
+          created: number;
+          linked: number;
+          skipped: number;
+        }[];
+      };
       confirm_import: {
         Args: {
           p_account_id: string;

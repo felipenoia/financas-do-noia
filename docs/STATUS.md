@@ -28,8 +28,9 @@
 | Definir o endereço do app (P10: endereço gratuito .vercel.app)                                 | Concluído                                       |
 | Definir o envio de e-mails do Auth (P11: padrão do Supabase durante a validação)               | Concluído                                       |
 | Aplicar as migrations e publicar a Edge Function `delete-account` (Verify JWT ligado)          | Concluído (workflow D-73)                       |
-| Aceitar o link do modelo de e-mail padrão do Supabase (D-74)                                   | Em andamento                                    |
-| Configurar o Auth na nuvem: URLs, token de 600 s, senha mínima, confirmação, modelos de e-mail | Pendente                                        |
+| Aceitar o link do modelo de e-mail padrão do Supabase (D-74)                                   | Concluído                                       |
+| Corrigir o erro do painel em produção: permissões explícitas da API (D-75)                     | Em andamento                                    |
+| Configurar o Auth na nuvem: URLs, token de 600 s, senha mínima, confirmação, modelos de e-mail | Concluído (modelos de e-mail adiados, P11/D-74) |
 | Revogar a chave legada HS256                                                                   | Pendente                                        |
 | Publicar na Vercel com as variáveis de ambiente (sem `NEXT_PUBLIC_`)                           | Concluído (https://financas-do-noia.vercel.app) |
 | Verificação em produção: cadastro, login, isolamento entre usuários, cabeçalhos e exclusão     | Pendente                                        |

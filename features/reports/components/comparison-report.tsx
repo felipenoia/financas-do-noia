@@ -16,6 +16,7 @@ import {
   type ReportPeriod,
 } from "../filters";
 import { ComparisonChart, type ComparisonBar } from "./comparison-chart";
+import { ScrollTable } from "@/components/shared/scroll-table";
 
 type ComparisonReportProps = {
   filters: ReportFilters;
@@ -221,7 +222,7 @@ function CategorySection({
             currentLabel={currentLabel}
             comparedLabel={comparedLabel}
           />
-          <div className="-mx-5 mt-5 overflow-x-auto px-5 md:mx-0 md:px-0">
+          <ScrollTable label={`Tabela: ${title}`} className="-mx-5 mt-5 px-5 md:mx-0 md:px-0">
             <table className="w-full min-w-xs text-sm">
               <caption className="sr-only">
                 {title}: {currentLabel} comparado com {comparedLabel}
@@ -273,7 +274,7 @@ function CategorySection({
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollTable>
         </>
       )}
     </SectionCard>

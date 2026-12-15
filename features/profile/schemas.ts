@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { PASSWORD_MIN_LENGTH } from "@/features/auth/schemas";
 
 export const profileSchema = z.object({

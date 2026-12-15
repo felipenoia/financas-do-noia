@@ -1,24 +1,50 @@
 # Status do projeto — Finanças do Noia
 
-Última atualização: 15/12/2026 (Fase 11 aprovada; Fase 12 em andamento).
+Última atualização: 15/12/2026 (Fase 12 concluída, em revisão).
 
 ## Fases
 
-| Fase | Nome                                  | Status               |
-| ---- | ------------------------------------- | -------------------- |
-| 1    | Planejamento e arquitetura            | Concluída e aprovada |
-| 2    | Configuração do projeto               | Concluída e aprovada |
-| 3    | Identidade visual e layout responsivo | Concluída e aprovada |
-| 4    | Banco de dados e autenticação         | Concluída e aprovada |
-| 5    | Dashboard                             | Concluída e aprovada |
-| 6    | Receitas e despesas                   | Concluída e aprovada |
-| 7    | Contas bancárias                      | Concluída e aprovada |
-| 8    | Importação OFX e CSV                  | Concluída e aprovada |
-| 9    | Relatórios e gráficos                 | Concluída e aprovada |
-| 10   | Cartões de crédito                    | Concluída e aprovada |
-| 11   | Metas financeiras                     | Concluída e aprovada |
-| 12   | Testes de segurança e funcionamento   | Em andamento         |
-| 13   | Publicação e configuração de produção | Não iniciada         |
+| Fase | Nome                                  | Status                |
+| ---- | ------------------------------------- | --------------------- |
+| 1    | Planejamento e arquitetura            | Concluída e aprovada  |
+| 2    | Configuração do projeto               | Concluída e aprovada  |
+| 3    | Identidade visual e layout responsivo | Concluída e aprovada  |
+| 4    | Banco de dados e autenticação         | Concluída e aprovada  |
+| 5    | Dashboard                             | Concluída e aprovada  |
+| 6    | Receitas e despesas                   | Concluída e aprovada  |
+| 7    | Contas bancárias                      | Concluída e aprovada  |
+| 8    | Importação OFX e CSV                  | Concluída e aprovada  |
+| 9    | Relatórios e gráficos                 | Concluída e aprovada  |
+| 10   | Cartões de crédito                    | Concluída e aprovada  |
+| 11   | Metas financeiras                     | Concluída e aprovada  |
+| 12   | Testes de segurança e funcionamento   | Concluída, em revisão |
+| 13   | Publicação e configuração de produção | Não iniciada          |
+
+## Fase 12 — itens
+
+| Item                                                                                  | Status    |
+| ------------------------------------------------------------------------------------- | --------- |
+| Ataques diretos à API REST com dois usuários: ler, alterar, excluir, gravar e apontar | Concluído |
+| Funções do banco chamadas com ids de outro usuário; token adulterado; API de admin    | Concluído |
+| Revisão de RLS, funções e permissões como teste (pgTAP) e Security Advisor local      | Concluído |
+| CSP com nonce e cabeçalhos de segurança (D-70)                                        | Concluído |
+| Exclusão de conta pela Edge Function `delete-account` (T1, F4, D-68)                  | Concluído |
+| Correção: exclusão falhava com metas ou compras parceladas (D-69)                     | Concluído |
+| Exportação dos dados: JSON completo e CSV de movimentações (P7, D-71)                 | Concluído |
+| Acessibilidade WCAG 2.1 AA em todas as telas, computador e celular (D-72)             | Concluído |
+
+### Validações da Fase 12 (15/12/2026)
+
+| Validação                         | Resultado                                                                     |
+| --------------------------------- | ----------------------------------------------------------------------------- |
+| Tipos, lint, formatação           | OK, 0 erros e 0 avisos (a Edge Function incluída)                             |
+| Testes unitários (Vitest)         | OK, 180 de 180 (13 novos)                                                     |
+| Testes do banco (pgTAP)           | OK, 230 de 230 (20 novos)                                                     |
+| Testes ponta a ponta (Playwright) | OK, 109 de 109 (19 novos)                                                     |
+| Security Advisor (local)          | 0 alertas de segurança                                                        |
+| Teste do build com server-only    | OK, build bloqueado como esperado                                             |
+| Build de produção                 | OK                                                                            |
+| Dependências                      | 0 vulnerabilidades; nova só em desenvolvimento: `@axe-core/playwright` 4.14.1 |
 
 ## Fase 11 — itens
 
@@ -347,5 +373,7 @@ Supabase local: PostgreSQL 17.12.
 
 - Recomendado ativar Dependency graph e Dependabot alerts no repositório (gratuito, feito por você no GitHub).
 - Revogar a chave legada HS256 do projeto Supabase: nenhum código do app depende dela (fazer junto com a configuração da nuvem).
-- Decisão T1 e pendência P7 seguem abertas (ver DECISOES.md e o planejamento); T2, T3, T4, P1 a P6 e P8 já foram aprovadas.
+- Todas as decisões T1 a T4 e P1 a P8 estão aprovadas.
 - Na publicação (Fase 13): manter o limite de 4 MB por arquivo de extrato (T3), que cabe no padrão da Vercel sem configuração extra.
+- Na publicação (Fase 13): publicar a Edge Function (`supabase functions deploy delete-account`), aplicar a migration `20261215001100` e conferir no painel que a função tem "Verify JWT" ligado. A chave secreta já existe dentro das Edge Functions do Supabase; não precisa ser copiada para lugar nenhum.
+- Informação do Security Advisor (desempenho, não segurança): chaves estrangeiras compostas sem índice próprio. Não pesa com o volume atual; avaliar índices se as tabelas crescerem muito.

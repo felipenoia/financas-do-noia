@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 // Regras da seção 5: senha mínima de 8 caracteres; nome até 100 caracteres.
 export const PASSWORD_MIN_LENGTH = 8;

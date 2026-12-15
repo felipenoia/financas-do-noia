@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { parseMonthKey, type MonthKey } from "@/lib/dates";
 import type { TransactionFilters } from "./queries";
 

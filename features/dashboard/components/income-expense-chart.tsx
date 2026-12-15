@@ -37,7 +37,12 @@ export function IncomeExpenseChart({ data }: IncomeExpenseChartProps) {
   return (
     <div>
       <ChartContainer config={chartConfig} className="aspect-auto h-64 w-full" aria-hidden="true">
-        <BarChart data={data} barGap={2} margin={{ left: 0, right: 4, top: 8 }}>
+        <BarChart
+          accessibilityLayer={false}
+          data={data}
+          barGap={2}
+          margin={{ left: 0, right: 4, top: 8 }}
+        >
           <CartesianGrid vertical={false} strokeDasharray="3 3" />
           <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} />
           <YAxis

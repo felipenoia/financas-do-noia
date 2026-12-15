@@ -37,7 +37,7 @@ export function BalanceChart({ data }: BalanceChartProps) {
 
   return (
     <ChartContainer config={chartConfig} className="aspect-auto h-64 w-full" aria-hidden="true">
-      <LineChart data={points} margin={{ left: 0, right: 12, top: 8 }}>
+      <LineChart accessibilityLayer={false} data={points} margin={{ left: 0, right: 12, top: 8 }}>
         <CartesianGrid vertical={false} strokeDasharray="3 3" />
         <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} minTickGap={8} />
         <YAxis

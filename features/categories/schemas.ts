@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 // Cores oferecidas para categorias: as mesmas das categorias iniciais (P6).
 export const CATEGORY_COLORS = [

@@ -6,6 +6,10 @@ export const guestOnlyPaths = ["/entrar", "/cadastro", "/recuperar-senha"] as co
 /** Rotas abertas a qualquer pessoa, logada ou não. */
 const openPathPrefixes = ["/auth/"] as const;
 
+/** Confirmação de conta excluída (F4): a pessoa já não tem sessão. */
+export const ACCOUNT_DELETED_PATH = "/conta-excluida";
+const openPaths = [ACCOUNT_DELETED_PATH] as const;
+
 export const LOGIN_PATH = "/entrar";
 export const HOME_PATH = "/painel";
 
@@ -15,6 +19,7 @@ export function isGuestOnlyPath(pathname: string): boolean {
 
 export function isPrivatePath(pathname: string): boolean {
   if (isGuestOnlyPath(pathname)) return false;
+  if (openPaths.some((p) => pathname === p)) return false;
   return !openPathPrefixes.some((prefix) => pathname.startsWith(prefix));
 }
 

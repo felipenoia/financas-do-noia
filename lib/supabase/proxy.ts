@@ -10,8 +10,19 @@ import { hardenCookieOptions } from "./cookie-options";
  * biblioteca usa o token de renovação e os novos cookies são gravados na
  * requisição (para o restante dela) e na resposta.
  */
-export async function updateSession(request: NextRequest, env: ServerEnv) {
-  let response = NextResponse.next({ request });
+export async function updateSession(
+  request: NextRequest,
+  env: ServerEnv,
+  extraRequestHeaders: Record<string, string> = {},
+) {
+  // Cabeçalhos repassados à renderização (por exemplo, o nonce da CSP), mais os
+  // cookies da requisição, que podem ter sido renovados logo abaixo.
+  const forward = () => {
+    const headers = new Headers(request.headers);
+    for (const [key, value] of Object.entries(extraRequestHeaders)) headers.set(key, value);
+    return { headers };
+  };
+  let response = NextResponse.next({ request: forward() });
 
   const supabase = createServerClient<Database>(env.SUPABASE_URL, env.SUPABASE_PUBLISHABLE_KEY, {
     cookies: {
@@ -20,7 +31,7 @@ export async function updateSession(request: NextRequest, env: ServerEnv) {
       },
       setAll(cookiesToSet, headers) {
         for (const { name, value } of cookiesToSet) request.cookies.set(name, value);
-        response = NextResponse.next({ request });
+        response = NextResponse.next({ request: forward() });
         for (const { name, value, options } of cookiesToSet) {
           response.cookies.set(name, value, hardenCookieOptions(options, env.SITE_URL));
         }

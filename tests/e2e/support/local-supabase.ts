@@ -98,6 +98,10 @@ export async function restAsUser(user: TestUser) {
   };
 
   return {
+    token,
+    /** Requisição crua à API REST, para testes de ataque (não lança erro). */
+    request: (method: string, path: string, body?: unknown, extra?: Record<string, string>) =>
+      rawRequest(`${API_URL}${path}`, method, { ...headers, ...extra }, body),
     /** Insere uma linha por vez (o PostgREST exige as mesmas chaves num lote). */
     async insert<T extends Record<string, unknown>>(table: string, rows: T[]) {
       const inserted: Array<T & { id: string }> = [];
@@ -132,4 +136,70 @@ export async function restAsUser(user: TestUser) {
       return (await response.json()) as T[];
     },
   };
+}
+
+export type RawResponse = { status: number; body: unknown };
+
+async function rawRequest(
+  url: string,
+  method: string,
+  headers: Record<string, string>,
+  body?: unknown,
+): Promise<RawResponse> {
+  const response = await fetch(url, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await response.text();
+  let parsed: unknown = text;
+  try {
+    parsed = text ? (JSON.parse(text) as unknown) : null;
+  } catch {
+    // Corpo que não é JSON fica como texto.
+  }
+  return { status: response.status, body: parsed };
+}
+
+/** Requisição sem login: só a chave pública, como qualquer visitante. */
+export function anonRequest(method: string, path: string, body?: unknown, token?: string) {
+  const { API_URL, PUBLISHABLE_KEY } = localStatus();
+  const headers: Record<string, string> = {
+    apikey: PUBLISHABLE_KEY,
+    "Content-Type": "application/json",
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return rawRequest(`${API_URL}${path}`, method, headers, body);
+}
+
+/**
+ * Leitura com a chave secreta LOCAL (ignora o RLS), só para os testes
+ * conferirem o que sobrou no banco depois de uma exclusão de conta.
+ */
+export async function adminSelect(table: string, query: string): Promise<unknown[]> {
+  const { API_URL, SECRET_KEY } = localStatus();
+  const response = await fetch(`${API_URL}/rest/v1/${table}?${query}`, {
+    headers: { apikey: SECRET_KEY, Authorization: `Bearer ${SECRET_KEY}` },
+  });
+  if (!response.ok) throw new Error(`Falha ao ler ${table}: ${response.status}`);
+  return (await response.json()) as unknown[];
+}
+
+/** Login direto na API de autenticação, devolvendo os dois tokens. */
+export async function passwordLogin(email: string, password: string) {
+  const response = await anonRequest("POST", "/auth/v1/token?grant_type=password", {
+    email,
+    password,
+  });
+  const body = response.body as { access_token?: string; refresh_token?: string } | null;
+  return {
+    status: response.status,
+    accessToken: body?.access_token,
+    refreshToken: body?.refresh_token,
+  };
+}
+
+/** Chama a Edge Function de exclusão diretamente, como faria um programa qualquer. */
+export function callDeleteFunction(token: string, body: unknown) {
+  return anonRequest("POST", "/functions/v1/delete-account", body, token);
 }

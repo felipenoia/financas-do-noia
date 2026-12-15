@@ -7,12 +7,12 @@ https://claude.ai/artifact/2m4XrgJs1t6RUdBWvg1kDb
 
 | ID  | Decisão                         | Recomendação do planejamento                  | Precisa antes da fase | Status                     |
 | --- | ------------------------------- | --------------------------------------------- | --------------------- | -------------------------- |
-| T1  | Onde fica a exclusão de conta   | Edge Function com a chave só no Supabase (F4) | 12                    | Pendente                   |
+| T1  | Onde fica a exclusão de conta   | Edge Function com a chave só no Supabase (F4) | 12                    | **Aprovada em 15/12/2026** |
 | T2  | Nomes de rotas e código         | Rotas em português, código em inglês          | 2                     | **Aprovada em 14/12/2026** |
 | T3  | Envio de arquivos de importação | Até 4 MB, envio direto por Server Action      | 8                     | **Aprovada em 15/12/2026** |
 | T4  | Cor do texto nos botões verdes  | Texto escuro `#101311`, por contraste         | 3                     | **Aprovada em 14/12/2026** |
 
-Pendências de regras de negócio: P1, P3, P6 e P8 aprovadas (ver abaixo); P2, P4, P5 e P7 seguem abertas, cada uma com a fase indicada no planejamento.
+Pendências de regras de negócio: P1, P3, P6 e P8 aprovadas (ver abaixo); P2, P4, P5 e P7 foram aprovadas nas fases seguintes (ver cada fase).
 
 ### T2 — Convenção de idioma (aprovada em 14/12/2026)
 
@@ -358,3 +358,29 @@ A view `goal_progress` (security_invoker) soma aportes e retiradas de cada meta 
 ### D-67 — Concluir, arquivar e reativar
 
 Quando a meta atinge o valor, a tela oferece "Concluir meta" (arquivada com motivo "concluída"); "Arquivar" em qualquer momento usa o motivo "cancelada". Metas concluídas e arquivadas ficam em grupos separados na lista e podem ser reativadas. O gatilho `guard_archived_goal` impede registrar, editar ou excluir aportes de meta arquivada, estendendo F2 ("registrar ou editar") também à exclusão, para o histórico de uma meta concluída não mudar; a exclusão em cascata da conta do usuário continua funcionando. Meta com aportes não pode ser excluída (a chave estrangeira impede): a tela orienta a arquivar.
+
+## Decisões da Fase 12 (15/12/2026)
+
+### T1 e P7 — aprovadas
+
+T1 ("Edge Function no Supabase"): a exclusão de conta roda na função `delete-account`, a única peça com a chave secreta. P7 ("JSON completo + CSV de movimentações"): antes de excluir, a pessoa pode baixar um JSON com todos os dados e uma planilha CSV das movimentações; os dois ficam sempre disponíveis em Configurações.
+
+### D-68 — Edge Function sem dependências
+
+A função fala com a API de autenticação do próprio projeto por `fetch` (usuário pelo token, login temporário para conferir a senha, encerramento dessa sessão, exclusão pela API administrativa), em vez de importar o supabase-js. Assim nada é baixado em tempo de execução e não há pacote de terceiros na peça que guarda a chave secreta. Segue F4: `verify_jwt` ligado, nenhum id aceito no corpo, resposta só com um status, nenhum log de cabeçalho, corpo ou variável. Usuário já inexistente responde "apagado" (idempotente). A Server Action tenta de novo até 2 vezes quando a resposta se perde.
+
+### D-69 — Exclusão em cascata com o papel do Auth
+
+O teste de ponta a ponta mostrou que a exclusão falhava para quem tinha aportes em metas ou compras parceladas: o Auth apaga com o papel `supabase_auth_admin`, que não tem acesso às tabelas do app, e os gatilhos `check_goal_balance` e `check_purchase_installments` liam outras tabelas ao apagar uma linha. A migration `20261215001100` faz esses dois gatilhos ignorarem exclusões feitas por esse papel (a cascata apaga tudo do usuário, não há saldo ou soma de parcelas a conferir). Para o app (`authenticated`) nada muda, e o pgTAP `14_account_deletion` confere isso. Não demos ao papel do Auth acesso às tabelas financeiras.
+
+### D-70 — CSP com nonce e páginas sempre renderizadas na hora
+
+CSP com nonce novo a cada requisição, gerado no `proxy.ts`: scripts só do próprio site ('self'), em linha só com o nonce, mais o script fixo do React liberado pelo hash; nada de 'unsafe-eval' nem 'unsafe-inline' em scripts; `object-src 'none'`, `frame-ancestors 'none'`, `base-uri` e `form-action` só o próprio site. Com Cache Components, a parte estática das páginas é gerada no build e sai sem nonce; por isso o layout raiz passou a renderizar tudo por requisição (só `<html>` e `<body>` ficam estáticos), como a documentação do Next.js indica para nonces. Custo: perde-se a pré-renderização das telas; para um app financeiro, com dados sempre do usuário, o ganho de segurança vale mais. Atributos `style` continuam liberados (`style-src-attr`), porque barras e gráficos usam largura e cor calculadas. O Zod roda em modo sem código gerado (`@/lib/zod`), para não precisar de eval. Cabeçalhos fixos no `next.config`: `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, COOP e CORP; HSTS só quando o site é HTTPS.
+
+### D-71 — Exportação
+
+JSON com todas as 11 tabelas do usuário, lidas pelo RLS em páginas de 1.000 linhas, com valores em centavos e um bloco "sobre" que explica o formato. CSV com `;` e BOM (abre direto no Excel em português), datas DD/MM/AAAA e valores no formato 1.234,56 com sinal; inclui as movimentações das contas e os lançamentos dos cartões. Textos livres que começam com =, +, - ou @ ganham um apóstrofo na frente, para a planilha não executá-los como fórmula.
+
+### D-72 — Acessibilidade
+
+Varredura automática com axe-core (regras WCAG 2.1 A e AA) em todas as telas, com dados, no computador e no celular; `@axe-core/playwright` entrou como dependência de desenvolvimento só para isso. Correções: linhas clicáveis passaram a ter o texto visível dentro do nome lido pelo leitor de tela (antes um `aria-label` o substituía); gráficos, que já têm os mesmos dados em tabela, não recebem mais foco de teclado; tabelas com rolagem horizontal recebem foco e nome; cada seção de Configurações é nomeada pelo título.

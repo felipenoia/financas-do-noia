@@ -328,6 +328,13 @@ export type Database = {
             foreignKeyName: "cards_payment_account_id_user_id_fkey";
             columns: ["payment_account_id", "user_id"];
             isOneToOne: false;
+            referencedRelation: "account_balances";
+            referencedColumns: ["account_id", "user_id"];
+          },
+          {
+            foreignKeyName: "cards_payment_account_id_user_id_fkey";
+            columns: ["payment_account_id", "user_id"];
+            isOneToOne: false;
             referencedRelation: "accounts";
             referencedColumns: ["id", "user_id"];
           },
@@ -516,6 +523,13 @@ export type Database = {
             foreignKeyName: "import_batches_account_id_user_id_fkey";
             columns: ["account_id", "user_id"];
             isOneToOne: false;
+            referencedRelation: "account_balances";
+            referencedColumns: ["account_id", "user_id"];
+          },
+          {
+            foreignKeyName: "import_batches_account_id_user_id_fkey";
+            columns: ["account_id", "user_id"];
+            isOneToOne: false;
             referencedRelation: "accounts";
             referencedColumns: ["id", "user_id"];
           },
@@ -626,6 +640,13 @@ export type Database = {
             foreignKeyName: "transactions_account_id_user_id_fkey";
             columns: ["account_id", "user_id"];
             isOneToOne: false;
+            referencedRelation: "account_balances";
+            referencedColumns: ["account_id", "user_id"];
+          },
+          {
+            foreignKeyName: "transactions_account_id_user_id_fkey";
+            columns: ["account_id", "user_id"];
+            isOneToOne: false;
             referencedRelation: "accounts";
             referencedColumns: ["id", "user_id"];
           },
@@ -647,6 +668,13 @@ export type Database = {
             foreignKeyName: "transactions_destination_account_id_user_id_fkey";
             columns: ["destination_account_id", "user_id"];
             isOneToOne: false;
+            referencedRelation: "account_balances";
+            referencedColumns: ["account_id", "user_id"];
+          },
+          {
+            foreignKeyName: "transactions_destination_account_id_user_id_fkey";
+            columns: ["destination_account_id", "user_id"];
+            isOneToOne: false;
             referencedRelation: "accounts";
             referencedColumns: ["id", "user_id"];
           },
@@ -661,7 +689,42 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      account_balances: {
+        Row: {
+          account_id: string;
+          archived_at: string | null;
+          balance_cents: number | null;
+          bank_name: string | null;
+          initial_balance_cents: number;
+          initial_balance_date: string;
+          name: string;
+          type: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
+      monthly_summary: {
+        Row: {
+          category_id: string | null;
+          month: string | null;
+          status: string;
+          total_cents: number | null;
+          transaction_count: number | null;
+          type: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "transactions_category_id_user_id_fkey";
+            columns: ["category_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "categories";
+            referencedColumns: ["id", "user_id"];
+          },
+        ];
+      };
     };
     Functions: {
       [_ in never]: never;

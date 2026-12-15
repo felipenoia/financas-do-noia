@@ -181,3 +181,29 @@ Senha mínima de 8 caracteres; confirmação de e-mail obrigatória; troca de se
 ### D-32 — AGENTS.md gerado pelo `next dev` fica fora do Git
 
 O Next.js 16.5 recria um `AGENTS.md` com instruções para assistentes de IA a cada `next dev`. Como na Fase 2 optamos por não ter esse arquivo, ele foi adicionado ao `.gitignore`.
+
+## Decisões da Fase 5 (15/12/2026)
+
+### P2 — Pendentes nos totais e no saldo (aprovada em 15/12/2026)
+
+Opção escolhida: "Sim, separando o pendente". Os totais do mês (receitas, despesas e resultado) somam pagos e pendentes, e cada cartão mostra à parte quanto ainda está pendente. O saldo das contas só muda com o que foi pago (P3). Aplicada nas views `monthly_summary` e `account_balances`.
+
+### D-33 — Despesas de cartão entram no resumo na Fase 10
+
+`monthly_summary` considera só receitas e despesas de conta bancária. As despesas de cartão (`card_transactions`) entram junto com as regras de fatura (P4 e P5), na Fase 10. Pagamento de fatura e transferência nunca entram em receitas ou despesas.
+
+### D-34 — Contas a pagar e a receber no painel
+
+São as movimentações pendentes com vencimento (ou, sem vencimento, data da movimentação) até o fim do mês escolhido, inclusive as atrasadas de meses anteriores. O painel mostra as 5 mais próximas, o total e quantas estão atrasadas.
+
+### D-35 — Período do painel na URL
+
+O mês escolhido vai na URL (`/painel?mes=2026-11`). Mês inválido volta ao mês atual. O seletor usa links comuns, então funciona sem JavaScript e o botão "voltar" do navegador volta ao mês anterior. O mês atual segue o fuso de São Paulo.
+
+### D-36 — Datas com Intl, sem date-fns por enquanto
+
+`lib/dates.ts` resolve o fuso de São Paulo e a aritmética de meses com `Intl` e strings `AAAA-MM-DD`, sem dependência nova. O date-fns previsto no planejamento entra quando houver necessidade real (por exemplo, o seletor de datas da Fase 6).
+
+### D-37 — Gráfico com shadcn/ui chart e Recharts 3.11.3
+
+O componente `chart` do shadcn/ui foi adicionado com Recharts 3.11.3 (versão do planejamento; o shadcn sugeria 3.8.0). O original injetava as cores com `dangerouslySetInnerHTML`, proibido pela regra `react/no-danger`; foi ajustado para passar as cores como variáveis CSS no `style`. As cores do gráfico são as da identidade visual (verde claro e #F18B8B); a legenda e o tooltip nomeiam cada série e há uma tabela equivalente para leitores de tela.

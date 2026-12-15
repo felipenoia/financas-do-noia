@@ -125,6 +125,15 @@ Estrutura aprovada no planejamento, criada à medida que cada fase começa: cód
 - Views e funções de negócio entram na fase de cada uma (D-27).
 - Testes pgTAP (`npm run test:db`): regras estruturais de segurança, gatilho de cadastro, isolamento A x B nas 11 tabelas e integridade.
 
+## Painel (Fase 5)
+
+- Views `account_balances` (saldo de cada conta: inicial + pagos desde a data inicial, transferência nos dois lados) e `monthly_summary` (receitas e despesas por mês, categoria e situação), ambas com `security_invoker = true` e só leitura para `authenticated`.
+- `features/dashboard/queries.ts` lê tudo em paralelo com o cliente de servidor; `features/dashboard/summary.ts` faz os cálculos (totais com pendentes separados, variação, série do gráfico, categorias) em funções puras testadas.
+- `lib/dates.ts`: mês atual no fuso de São Paulo, aritmética de meses e formatação DD/MM/AAAA, só com `Intl` (D-36).
+- O mês vai na URL (`?mes=AAAA-MM`, D-35). A página chama `connection()` antes de ler a data, para nunca ser pré-renderizada.
+- Gráfico com o `chart` do shadcn/ui e Recharts, sem `dangerouslySetInnerHTML` (D-37), com tabela equivalente para leitores de tela.
+- Testes: pgTAP `05_dashboard_views` (security_invoker, P1, P2, P3, isolamento) e Playwright `dashboard.spec.ts`, que cria dados de teste como o próprio usuário (pelo RLS) em `tests/e2e/support/finances.ts`.
+
 ## Tema e layout
 
 - Paleta em variáveis CSS no `:root` de `app/globals.css` (D-16). Tema escuro padrão.

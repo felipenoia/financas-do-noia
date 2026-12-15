@@ -4,7 +4,12 @@ import { randomUUID } from "node:crypto";
 // Acesso ao Supabase LOCAL só para preparar os testes. A chave secreta local é
 // lida da CLI em tempo de execução e nunca é gravada em arquivo.
 
-type LocalStatus = { API_URL: string; SECRET_KEY: string; MAILPIT_URL: string };
+type LocalStatus = {
+  API_URL: string;
+  SECRET_KEY: string;
+  PUBLISHABLE_KEY: string;
+  MAILPIT_URL: string;
+};
 
 let status: LocalStatus | undefined;
 
@@ -71,4 +76,49 @@ export async function latestEmailLink(to: string, timeoutMs = 15_000): Promise<s
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
   throw new Error(`Nenhum e-mail com link chegou para ${to}`);
+}
+
+/**
+ * Cliente REST mínimo que age COMO o usuário (chave pública + token dele).
+ * Assim os dados de teste passam pelo RLS, como no app.
+ */
+export async function restAsUser(user: TestUser) {
+  const { API_URL, PUBLISHABLE_KEY } = localStatus();
+  const login = await fetch(`${API_URL}/auth/v1/token?grant_type=password`, {
+    method: "POST",
+    headers: { apikey: PUBLISHABLE_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ email: user.email, password: user.password }),
+  });
+  if (!login.ok) throw new Error(`Falha no login de teste: ${login.status}`);
+  const { access_token: token } = (await login.json()) as { access_token: string };
+  const headers = {
+    apikey: PUBLISHABLE_KEY,
+    Authorization: `Bearer ${token}`,
+    "Content-Type": "application/json",
+  };
+
+  return {
+    /** Insere uma linha por vez (o PostgREST exige as mesmas chaves num lote). */
+    async insert<T extends Record<string, unknown>>(table: string, rows: T[]) {
+      const inserted: Array<T & { id: string }> = [];
+      for (const row of rows) {
+        const response = await fetch(`${API_URL}/rest/v1/${table}`, {
+          method: "POST",
+          headers: { ...headers, Prefer: "return=representation" },
+          body: JSON.stringify(row),
+        });
+        if (!response.ok)
+          throw new Error(
+            `Falha ao inserir em ${table}: ${response.status} ${await response.text()}`,
+          );
+        inserted.push(...((await response.json()) as Array<T & { id: string }>));
+      }
+      return inserted;
+    },
+    async select<T>(table: string, query: string) {
+      const response = await fetch(`${API_URL}/rest/v1/${table}?${query}`, { headers });
+      if (!response.ok) throw new Error(`Falha ao ler ${table}: ${response.status}`);
+      return (await response.json()) as T[];
+    },
+  };
 }

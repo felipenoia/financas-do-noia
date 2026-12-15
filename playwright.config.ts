@@ -19,6 +19,8 @@ export default defineConfig({
     command: `npm run build && npm run start -- --port ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
+    // Os links de e-mail apontam para o servidor de teste (ver supabase/config.jsonc).
+    env: { SITE_URL: `http://localhost:${PORT}` },
     timeout: 180_000,
   },
 });

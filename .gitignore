@@ -51,3 +51,6 @@ next-env.d.ts
 /supabase/.temp/
 /supabase/.branches/
 signing_keys.json
+
+# gerado automaticamente pelo next dev (não faz parte do projeto; D-32)
+/AGENTS.md

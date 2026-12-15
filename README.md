@@ -14,9 +14,13 @@ Aplicativo de controle financeiro pessoal, multiusuário, com os dados de cada p
 
 ```bash
 npm ci
-cp .env.example .env.local   # preencha com os valores do seu projeto Supabase
+npm run supabase:start       # sobe o Supabase local (Docker) e aplica as migrations
+npx supabase status          # mostra a URL da API e a chave publicável locais
+cp .env.example .env.local   # preencha SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY e SITE_URL
 npm run dev                  # http://localhost:3000
 ```
+
+Os e-mails locais (confirmação de cadastro, recuperação de senha) aparecem no Mailpit, em http://127.0.0.1:54324.
 
 Nunca versione o `.env.local` nem cole chaves no chat ou em issues.
 

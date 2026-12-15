@@ -10,9 +10,9 @@ https://claude.ai/artifact/2m4XrgJs1t6RUdBWvg1kDb
 | T1  | Onde fica a exclusão de conta            | Edge Function com a chave só no Supabase (F4) | 12                    | Pendente                   |
 | T2  | Nomes de rotas e código                  | Rotas em português, código em inglês          | 2                     | **Aprovada em 14/12/2026** |
 | T3  | Envio de arquivos de importação até 5 MB | Sem recomendação ainda; será testado antes    | 8                     | Pendente                   |
-| T4  | Cor do texto nos botões verdes           | Texto escuro `#101311`, por contraste         | 3                     | Pendente                   |
+| T4  | Cor do texto nos botões verdes           | Texto escuro `#101311`, por contraste         | 3                     | **Aprovada em 14/12/2026** |
 
-As pendências de regras de negócio P1 a P8 seguem abertas, cada uma com a fase indicada no planejamento.
+Pendências de regras de negócio: P1, P3, P6 e P8 aprovadas (ver abaixo); P2, P4, P5 e P7 seguem abertas, cada uma com a fase indicada no planejamento.
 
 ### T2 — Convenção de idioma (aprovada em 14/12/2026)
 
@@ -130,3 +130,54 @@ O `target` passou de ES2017 para ES2022 para permitir literais `BigInt` (formata
 ### D-23 — Pasta `components/layout/`
 
 Os componentes do esqueleto da área logada (barra lateral, barra inferior, topo, marca e lista de destinos) ficam em `components/layout/`, separados dos componentes reutilizáveis de `components/shared/`.
+
+## Decisões da Fase 4 (15/12/2026)
+
+### P1 — Saldo e data do saldo inicial (aprovada em 15/12/2026)
+
+Só contam no saldo da conta as movimentações a partir da data do saldo inicial, inclusive o próprio dia. As anteriores aparecem no histórico e nos relatórios, mas não mudam o saldo. Será aplicada na view `account_balances` (Fase 5, junto com a P2).
+
+### P3 — Semântica das datas (aprovada em 15/12/2026)
+
+`occurred_on` (data da movimentação) define o mês nos totais e relatórios. `due_on` (vencimento) orienta contas a pagar e a receber. `paid_on` (pagamento) é quando o dinheiro se moveu e define o saldo da conta; existe exatamente quando o status é pago (check no banco).
+
+### P6 — Categorias iniciais (aprovada em 15/12/2026)
+
+18 categorias criadas no cadastro: 6 de receita (Salário, Freelance, Vendas, Investimentos, Aluguel recebido, Outras receitas) e 12 de despesa (Moradia, Alimentação, Transporte, Saúde, Educação, Lazer, Compras, Assinaturas, Contas domésticas, Impostos, Juros e tarifas, Outros), com ícones do Lucide e cores suaves distintas nas despesas. O usuário pode personalizar depois.
+
+### D-24 — Validade do token de acesso
+
+- Local: 120 segundos, para que os testes exercitem a renovação de sessão (a biblioteca renova quando faltam 90 s).
+- Nuvem: **600 segundos (10 minutos)**, decisão do responsável em 15/12/2026 (ver D-26). Configurado no painel do Supabase.
+
+### D-25 — Formulários de autenticação e perfil sem React Hook Form
+
+As telas desta fase usam Server Actions com `useActionState` e validação Zod no servidor, num único componente (`ActionForm`). Funcionam até sem JavaScript. O React Hook Form previsto no planejamento continua previsto para os formulários maiores (lançamentos, Fase 6); não foi substituído, só não era necessário aqui.
+
+### D-26 — getUser() no proxy (F3, teste 5; aprovada em 15/12/2026)
+
+O teste 5 do protótipo mostrou que, depois de sair, uma cópia guardada do cookie ainda dava acesso até o token de acesso vencer, porque `getClaims()` só confere a assinatura. Decisão do responsável: o proxy usa `getUser()`, que consulta o servidor de autenticação e recusa na hora uma sessão encerrada; e o token na nuvem passa a valer 10 minutos, o que limita o uso direto da API com um token copiado. Server Actions e consultas continuam usando `getClaims()` nas verificações comuns e `getUser()` nas sensíveis. Custo: uma consulta ao Auth por navegação (medido localmente: 5 a 30 ms).
+
+### D-27 — Views e funções de negócio na fase de cada uma
+
+As 11 tabelas, constraints, RLS, o gatilho de cadastro e os gatilhos de integridade (categoria do tipo certo, saldo de meta não negativo, `updated_at`) foram criados agora. As views e funções que dependem de regras ainda pendentes ficam para a fase em que são usadas: `account_balances` e `monthly_summary` (Fase 5, depois da P2), funções de importação (Fase 8), `invoice_totals`, `card_limits` e funções de cartão (Fase 10, depois de P4 e P5) e `goal_progress` (Fase 11).
+
+### D-28 — Dados do usuário sempre renderizados por requisição
+
+O cliente Supabase de servidor chama `connection()` antes de ler os cookies. Assim nada que dependa do usuário é pré-renderizado ou guardado em cache compartilhado, mesmo com `cacheComponents` ativo (reavaliação da D-08). As partes da página sem dados do usuário continuam estáticas.
+
+### D-29 — Regras de senha e sessão no Supabase Auth
+
+Senha mínima de 8 caracteres; confirmação de e-mail obrigatória; troca de senha exige a senha atual (`require_current_password`), exceto na sessão aberta pelo link de recuperação. Os e-mails de confirmação e recuperação usam modelos em português com `token_hash` (pasta `supabase/templates/`).
+
+### D-30 — Tipos do banco gerados
+
+`types/database.ts` é gerado pela Supabase CLI (`npm run db:types`) e usado pelo cliente de servidor, para que toda consulta seja tipada.
+
+### D-31 — Teste do build com server-only
+
+`npm run test:build-guard` copia o projeto para uma pasta temporária, adiciona um componente de cliente que importa o cliente de servidor e confirma que o build é bloqueado pelo `server-only` (F3, teste 8).
+
+### D-32 — AGENTS.md gerado pelo `next dev` fica fora do Git
+
+O Next.js 16.5 recria um `AGENTS.md` com instruções para assistentes de IA a cada `next dev`. Como na Fase 2 optamos por não ter esse arquivo, ele foi adicionado ao `.gitignore`.

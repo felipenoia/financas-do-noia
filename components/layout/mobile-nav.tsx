@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { NavLink } from "./nav-link";
 import { isActivePath, mobileMoreItems, mobilePrimaryItems } from "./nav-items";
 import { QuickAddSheet } from "./quick-add-sheet";
+import { SignOutButton } from "./sign-out-button";
 
 // Barra inferior do celular (decisão P8): Painel, Movimentações, botão "+",
 // Cartões e menu "Mais".
@@ -70,6 +71,9 @@ export function MobileNav() {
                   onNavigate={() => setMoreOpen(false)}
                 />
               ))}
+              <div className="mt-2 border-t pt-2">
+                <SignOutButton variant="menu" />
+              </div>
             </div>
           </SheetContent>
         </Sheet>

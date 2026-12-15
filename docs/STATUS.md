@@ -1,24 +1,51 @@
 # Status do projeto — Finanças do Noia
 
-Última atualização: 15/12/2026 (Fase 4 aprovada).
+Última atualização: 15/12/2026 (entrega da Fase 5).
 
 ## Fases
 
-| Fase | Nome                                  | Status               |
-| ---- | ------------------------------------- | -------------------- |
-| 1    | Planejamento e arquitetura            | Concluída e aprovada |
-| 2    | Configuração do projeto               | Concluída e aprovada |
-| 3    | Identidade visual e layout responsivo | Concluída e aprovada |
-| 4    | Banco de dados e autenticação         | Concluída e aprovada |
-| 5    | Dashboard                             | Não iniciada         |
-| 6    | Receitas e despesas                   | Não iniciada         |
-| 7    | Contas bancárias                      | Não iniciada         |
-| 8    | Importação OFX e CSV                  | Não iniciada         |
-| 9    | Relatórios e gráficos                 | Não iniciada         |
-| 10   | Cartões de crédito                    | Não iniciada         |
-| 11   | Metas financeiras                     | Não iniciada         |
-| 12   | Testes de segurança e funcionamento   | Não iniciada         |
-| 13   | Publicação e configuração de produção | Não iniciada         |
+| Fase | Nome                                  | Status                         |
+| ---- | ------------------------------------- | ------------------------------ |
+| 1    | Planejamento e arquitetura            | Concluída e aprovada           |
+| 2    | Configuração do projeto               | Concluída e aprovada           |
+| 3    | Identidade visual e layout responsivo | Concluída e aprovada           |
+| 4    | Banco de dados e autenticação         | Concluída e aprovada           |
+| 5    | Dashboard                             | Entregue, aguardando aprovação |
+| 6    | Receitas e despesas                   | Não iniciada                   |
+| 7    | Contas bancárias                      | Não iniciada                   |
+| 8    | Importação OFX e CSV                  | Não iniciada                   |
+| 9    | Relatórios e gráficos                 | Não iniciada                   |
+| 10   | Cartões de crédito                    | Não iniciada                   |
+| 11   | Metas financeiras                     | Não iniciada                   |
+| 12   | Testes de segurança e funcionamento   | Não iniciada                   |
+| 13   | Publicação e configuração de produção | Não iniciada                   |
+
+## Fase 5 — itens
+
+| Item                                                            | Status         |
+| --------------------------------------------------------------- | -------------- |
+| P2 decidida                                                     | Concluído      |
+| Views `account_balances` e `monthly_summary` (security_invoker) | Concluído      |
+| Saldo atual, receitas, despesas e resultado do mês              | Concluído      |
+| Pendentes separados nos totais (P2)                             | Concluído      |
+| Comparação com o mês anterior                                   | Concluído      |
+| Gráfico de receitas x despesas (6 meses)                        | Concluído      |
+| Despesas por categoria                                          | Concluído      |
+| Últimas movimentações                                           | Concluído      |
+| Contas a pagar e a receber (com atrasadas)                      | Concluído      |
+| Seletor de período                                              | Concluído      |
+| Despesas de cartão no resumo                                    | Fase 10 (D-33) |
+
+### Validações da Fase 5 (15/12/2026)
+
+| Validação                         | Resultado                         |
+| --------------------------------- | --------------------------------- |
+| Tipos, lint, formatação           | OK, 0 erros e 0 avisos            |
+| Testes unitários (Vitest)         | OK, 43 de 43                      |
+| Testes do banco (pgTAP)           | OK, 85 de 85                      |
+| Testes ponta a ponta (Playwright) | OK, 40 de 40 (6 novos do painel)  |
+| Teste do build com server-only    | OK, build bloqueado como esperado |
+| Build de produção                 | OK                                |
 
 ## Fase 4 — itens
 
@@ -159,6 +186,5 @@ Supabase local: PostgreSQL 17.12.
 
 - Recomendado ativar Dependency graph e Dependabot alerts no repositório (gratuito, feito por você no GitHub).
 - Revogar a chave legada HS256 do projeto Supabase: nenhum código do app depende dela (fazer junto com a configuração da nuvem).
-- Decidir P2 (pendentes nos totais e no saldo) antes da Fase 5.
 - Ativar o lançamento rápido (folha do "+") na Fase 6.
 - Decisões T1, T3 e T4 e pendências P1 a P8 (ver DECISOES.md e o planejamento).

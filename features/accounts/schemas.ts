@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isIsoDate } from "@/lib/dates";
+import { toIsoDate } from "@/lib/dates";
 import { MAX_AMOUNT_CENTS, parseAmountToCents } from "@/lib/money";
 
 export const ACCOUNT_TYPES = ["checking", "savings", "wallet", "investment", "other"] as const;
@@ -34,5 +34,13 @@ export const createAccountSchema = z.object({
     .transform((value) => (value === "" ? null : value)),
   type: z.enum(ACCOUNT_TYPES, { message: "Escolha o tipo da conta." }),
   initialBalance: signedAmount,
-  initialBalanceDate: z.string().trim().refine(isIsoDate, { message: "Informe uma data válida." }),
+  // DD/MM/AAAA no formulário (D-44); AAAA-MM-DD no banco.
+  initialBalanceDate: z.string().transform((value, ctx) => {
+    const iso = toIsoDate(value);
+    if (iso === null) {
+      ctx.addIssue({ code: "custom", message: "Informe uma data válida, como 31/12/2026." });
+      return z.NEVER;
+    }
+    return iso;
+  }),
 });

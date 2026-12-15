@@ -89,6 +89,32 @@ test("receita com categoria, pendente, aparece nos totais e no painel", async ({
   );
 });
 
+test("data sempre em DD/MM/AAAA: máscara, validação e gravação", async ({ page }) => {
+  const user = await createConfirmedUser();
+  await seedAccount(user);
+  await signIn(page, user);
+  const [year, month] = currentMonthKey().split("-");
+
+  const sheet = await openQuickAdd(page);
+  await sheet.getByLabel("Valor").fill("12,00");
+  await sheet.getByLabel("Descrição").fill("Café");
+  const date = sheet.getByLabel("Data", { exact: true });
+  await date.fill("");
+  await date.pressSequentially("3102" + year);
+  await expect(date).toHaveValue(`31/02/${year}`);
+  await sheet.getByRole("button", { name: "Registrar despesa" }).click();
+  await expect(sheet.getByText("Informe uma data válida, como 31/12/2026.")).toBeVisible();
+
+  await date.fill("");
+  await date.pressSequentially(`02${month}${year}`);
+  await sheet.getByRole("button", { name: "Registrar despesa" }).click();
+  await expect(sheet.getByRole("status")).toHaveText("Despesa registrada.");
+
+  const rest = await restAsUser(user);
+  const rows = await rest.select<{ occurred_on: string }>("transactions", "select=occurred_on");
+  expect(rows).toEqual([{ occurred_on: `${year}-${month}-02` }]);
+});
+
 test("valor inválido é recusado no servidor com mensagem no campo", async ({ page }) => {
   const user = await createConfirmedUser();
   await seedAccount(user);
@@ -124,6 +150,8 @@ test.describe("lista, edição e exclusão", () => {
     await page.getByRole("button", { name: "Editar Aluguel" }).click();
     let editor = page.getByRole("dialog", { name: "Editar movimentação" });
     await expect(editor.getByLabel("Valor")).toHaveValue("1500,00");
+    const [year, month] = currentMonthKey().split("-");
+    await expect(editor.getByLabel("Data", { exact: true })).toHaveValue(`01/${month}/${year}`);
     await editor.getByLabel("Valor").fill("1.600,00");
     await editor.getByRole("button", { name: "Salvar alterações" }).click();
     await expect(editor).toBeHidden();

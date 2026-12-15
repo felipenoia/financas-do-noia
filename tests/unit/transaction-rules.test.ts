@@ -33,6 +33,20 @@ describe("transactionSchema", () => {
     });
   });
 
+  it("aceita datas em DD/MM/AAAA e grava em AAAA-MM-DD (D-44)", () => {
+    const parsed = transactionSchema.parse({
+      ...base,
+      occurredOn: "10/12/2026",
+      dueOn: "15/12/2026",
+      paidOn: "11/12/2026",
+    });
+    expect(parsed).toMatchObject({
+      occurredOn: "2026-12-10",
+      dueOn: "2026-12-15",
+      paidOn: "2026-12-11",
+    });
+  });
+
   it("pendente nunca tem data de pagamento", () => {
     const parsed = transactionSchema.parse({ ...base, status: "pending", paidOn: "2026-12-11" });
     expect(parsed.paidOn).toBeNull();
@@ -49,7 +63,7 @@ describe("transactionSchema", () => {
     ["categoryId", "nao-e-uuid"],
     ["type", "transfer"],
     ["status", "talvez"],
-    ["dueOn", "31/12/2026"],
+    ["dueOn", "31-12-2026"],
   ])("recusa %s = %j", (field, value) => {
     const result = transactionSchema.safeParse({ ...base, [field]: value });
     expect(result.success).toBe(false);
@@ -68,12 +82,13 @@ describe("createAccountSchema", () => {
     bankName: "",
     type: "checking",
     initialBalance: "-150,25",
-    initialBalanceDate: "2026-12-01",
+    initialBalanceDate: "01/12/2026",
   };
   it("aceita saldo inicial negativo", () => {
     expect(createAccountSchema.parse(account)).toMatchObject({
       initialBalance: -15025,
       bankName: null,
+      initialBalanceDate: "2026-12-01",
     });
   });
   it("recusa tipo desconhecido", () => {

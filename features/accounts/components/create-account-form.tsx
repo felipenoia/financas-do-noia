@@ -1,11 +1,12 @@
 "use client";
 
 import { useActionState } from "react";
+import { DateField } from "@/components/shared/date-field";
 import { FormField } from "@/components/shared/form-field";
 import { FormMessage } from "@/components/shared/form-message";
 import { SelectField } from "@/components/shared/select-field";
 import { Button } from "@/components/ui/button";
-import { todayIso } from "@/lib/dates";
+import { formatDate, todayIso } from "@/lib/dates";
 import { initialFormState } from "@/lib/forms/form-state";
 import { createAccountAction } from "../actions";
 import { ACCOUNT_TYPE_LABELS, ACCOUNT_TYPES } from "../schemas";
@@ -68,13 +69,12 @@ export function CreateAccountForm() {
           defaultValue={values?.initialBalance ?? ""}
           errors={fieldErrors?.initialBalance}
         />
-        <FormField
+        <DateField
           id="conta-data"
           name="initialBalanceDate"
           label="Data do saldo inicial"
-          type="date"
           hint="Movimentações a partir desta data mudam o saldo."
-          defaultValue={values?.initialBalanceDate ?? todayIso()}
+          defaultValue={values?.initialBalanceDate ?? formatDate(todayIso())}
           errors={fieldErrors?.initialBalanceDate}
         />
       </div>

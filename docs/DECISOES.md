@@ -384,3 +384,9 @@ JSON com todas as 11 tabelas do usuário, lidas pelo RLS em páginas de 1.000 li
 ### D-72 — Acessibilidade
 
 Varredura automática com axe-core (regras WCAG 2.1 A e AA) em todas as telas, com dados, no computador e no celular; `@axe-core/playwright` entrou como dependência de desenvolvimento só para isso. Correções: linhas clicáveis passaram a ter o texto visível dentro do nome lido pelo leitor de tela (antes um `aria-label` o substituía); gráficos, que já têm os mesmos dados em tabela, não recebem mais foco de teclado; tabelas com rolagem horizontal recebem foco e nome; cada seção de Configurações é nomeada pelo título.
+
+## Decisões da Fase 13
+
+### P9 — Projeto Supabase de produção (aprovada em 15/12/2026)
+
+Opção escolhida: "Usar o projeto atual". O projeto Supabase já existente (o mesmo verificado em D-15) passa a ser o de produção. Antes de aplicar as migrations, o responsável confere no painel se há usuários ou tabelas de teste e os remove. O desenvolvimento continua no Supabase local (Docker), como até aqui.

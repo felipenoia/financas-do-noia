@@ -48,7 +48,6 @@ export function LineSheet({ row, label, title, description, children, actions }:
     <>
       <button
         type="button"
-        aria-label={label}
         onClick={() => {
           setError(null);
           setNotice(null);
@@ -56,6 +55,9 @@ export function LineSheet({ row, label, title, description, children, actions }:
         }}
         className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors outline-none hover:bg-secondary/60 focus-visible:bg-secondary/60"
       >
+        {/* O nome lido pelo leitor de tela começa pelo rótulo e inclui o texto
+            visível da linha (WCAG 2.5.3, rótulo no nome). */}
+        <span className="sr-only">{label}: </span>
         {row}
       </button>
       {notice ? (

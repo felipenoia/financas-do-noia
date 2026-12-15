@@ -58,7 +58,13 @@ export function ComparisonChart({ data, currentLabel, comparedLabel }: Compariso
         style={{ height: data.length * ROW_HEIGHT + 32 }}
         aria-hidden="true"
       >
-        <BarChart data={data} layout="vertical" barGap={2} margin={{ left: 0, right: 12 }}>
+        <BarChart
+          accessibilityLayer={false}
+          data={data}
+          layout="vertical"
+          barGap={2}
+          margin={{ left: 0, right: 12 }}
+        >
           <CartesianGrid horizontal={false} strokeDasharray="3 3" />
           <XAxis
             type="number"

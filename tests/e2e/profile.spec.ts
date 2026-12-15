@@ -47,17 +47,19 @@ test("trocar senha exige a senha atual correta", async ({ page }) => {
   const user = await createConfirmedUser();
   await signIn(page, user);
   await page.goto("/configuracoes");
+  // A seção de exclusão de conta também tem "Senha atual": o teste fica na seção Senha.
+  const section = page.getByRole("region", { name: "Senha", exact: true });
 
-  await page.getByLabel("Senha atual").fill("senha-errada-123");
-  await page.getByLabel("Nova senha", { exact: true }).fill("outra-senha-123");
-  await page.getByLabel("Repita a nova senha").fill("outra-senha-123");
-  await page.getByRole("button", { name: "Alterar senha" }).click();
+  await section.getByLabel("Senha atual").fill("senha-errada-123");
+  await section.getByLabel("Nova senha", { exact: true }).fill("outra-senha-123");
+  await section.getByLabel("Repita a nova senha").fill("outra-senha-123");
+  await section.getByRole("button", { name: "Alterar senha" }).click();
   await expect(page.getByText("A senha atual está incorreta.")).toBeVisible();
 
-  await page.getByLabel("Senha atual").fill(user.password);
-  await page.getByLabel("Nova senha", { exact: true }).fill("outra-senha-123");
-  await page.getByLabel("Repita a nova senha").fill("outra-senha-123");
-  await page.getByRole("button", { name: "Alterar senha" }).click();
+  await section.getByLabel("Senha atual").fill(user.password);
+  await section.getByLabel("Nova senha", { exact: true }).fill("outra-senha-123");
+  await section.getByLabel("Repita a nova senha").fill("outra-senha-123");
+  await section.getByRole("button", { name: "Alterar senha" }).click();
   await expect(page.getByRole("main").getByRole("status")).toHaveText("Senha alterada.");
 });
 

@@ -6,6 +6,7 @@ import { capitalizeFirst, formatMonthLong, type MonthKey } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { periodLabel, periodMonths, type ReportPeriod } from "../filters";
 import { ReportTotals } from "./report-totals";
+import { ScrollTable } from "@/components/shared/scroll-table";
 
 type MonthlyReportProps = {
   period: ReportPeriod;
@@ -33,7 +34,7 @@ export function MonthlyReport({ period, months, rows }: MonthlyReportProps) {
       </SectionCard>
 
       <SectionCard title={`Mês a mês em ${year}`} description="Resultado = receitas − despesas.">
-        <div className="-mx-5 overflow-x-auto px-5 md:mx-0 md:px-0">
+        <ScrollTable label={`Tabela mensal de ${year}`} className="-mx-5 px-5 md:mx-0 md:px-0">
           <table className="w-full min-w-md text-sm">
             <caption className="sr-only">Receitas, despesas e resultado por mês de {year}</caption>
             <thead>
@@ -98,7 +99,7 @@ export function MonthlyReport({ period, months, rows }: MonthlyReportProps) {
               </tr>
             </tfoot>
           </table>
-        </div>
+        </ScrollTable>
       </SectionCard>
     </div>
   );

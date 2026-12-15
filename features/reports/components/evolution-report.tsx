@@ -4,6 +4,7 @@ import { SectionCard } from "@/components/shared/section-card";
 import { capitalizeFirst, formatMonthLong } from "@/lib/dates";
 import type { BalancePoint } from "../queries";
 import { BalanceChart } from "./balance-chart";
+import { ScrollTable } from "@/components/shared/scroll-table";
 
 type EvolutionReportProps = {
   points: BalancePoint[];
@@ -42,7 +43,7 @@ export function EvolutionReport({ points, accountName, categoryFiltered }: Evolu
       </SectionCard>
 
       <SectionCard title="Mês a mês" description="Variação = saldo do mês − saldo do mês anterior.">
-        <div className="-mx-5 overflow-x-auto px-5 md:mx-0 md:px-0">
+        <ScrollTable label="Tabela de saldo mês a mês" className="-mx-5 px-5 md:mx-0 md:px-0">
           <table className="w-full min-w-xs text-sm">
             <caption className="sr-only">Saldo no fim de cada mês e variação</caption>
             <thead>
@@ -85,7 +86,7 @@ export function EvolutionReport({ points, accountName, categoryFiltered }: Evolu
               })}
             </tbody>
           </table>
-        </div>
+        </ScrollTable>
       </SectionCard>
     </div>
   );

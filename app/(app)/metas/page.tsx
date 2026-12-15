@@ -115,7 +115,6 @@ function GoalList({ label, goals, today }: { label: string; goals: GoalRow[]; to
           <li key={goal.id} className="border-b last:border-b-0">
             <Link
               href={`/metas/${goal.id}`}
-              aria-label={goal.name}
               className="flex items-center gap-3 px-4 py-4 transition-colors outline-none hover:bg-secondary/60 focus-visible:bg-secondary/60"
             >
               <span className="flex min-w-0 flex-1 flex-col gap-2">

@@ -6,6 +6,7 @@ import { SelectField } from "@/components/shared/select-field";
 import { Button } from "@/components/ui/button";
 import type { PreviewResult } from "../actions";
 import type { CsvMapping } from "../parsers/csv";
+import { ScrollTable } from "@/components/shared/scroll-table";
 
 type ColumnMappingProps = {
   result: Extract<PreviewResult, { status: "mapping" }>;
@@ -88,7 +89,7 @@ export function ColumnMapping({ result, pending, onBack, onConfirm }: ColumnMapp
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-xl border">
+      <ScrollTable label="Primeiras linhas do arquivo" className="rounded-xl border">
         <table className="w-full text-left text-xs">
           <caption className="sr-only">Primeiras linhas do arquivo</caption>
           <thead className="bg-secondary/60 text-muted-foreground">
@@ -112,7 +113,7 @@ export function ColumnMapping({ result, pending, onBack, onConfirm }: ColumnMapp
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollTable>
 
       <div className="flex flex-wrap gap-2">
         <Button size="lg" className="h-11 px-6" disabled={pending} onClick={confirm}>

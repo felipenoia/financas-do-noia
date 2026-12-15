@@ -155,8 +155,8 @@ export function TransactionList({ items, options, today, empty, accountId }: Tra
                     <Link
                       href={`/cartoes/${item.cardId}?fatura=${item.invoiceMonth}`}
                       className={rowClass}
-                      aria-label={`Ver fatura: ${item.description}`}
                     >
+                      <span className="sr-only">Ver fatura: </span>
                       <CreditCard
                         className="size-3.5 shrink-0 text-muted-foreground"
                         aria-hidden="true"
@@ -171,8 +171,8 @@ export function TransactionList({ items, options, today, empty, accountId }: Tra
                         setEditing(item);
                       }}
                       className={rowClass}
-                      aria-label={`Editar ${item.description}`}
                     >
+                      <span className="sr-only">Editar </span>
                       {item.type === "transfer" ? (
                         <ArrowLeftRight
                           className="size-3.5 shrink-0 text-muted-foreground"

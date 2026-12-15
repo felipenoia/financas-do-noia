@@ -1,24 +1,51 @@
 # Status do projeto — Finanças do Noia
 
-Última atualização: 15/12/2026 (Fase 7 aprovada).
+Última atualização: 15/12/2026 (Fase 8 concluída, aguardando aprovação).
 
 ## Fases
 
-| Fase | Nome                                  | Status               |
-| ---- | ------------------------------------- | -------------------- |
-| 1    | Planejamento e arquitetura            | Concluída e aprovada |
-| 2    | Configuração do projeto               | Concluída e aprovada |
-| 3    | Identidade visual e layout responsivo | Concluída e aprovada |
-| 4    | Banco de dados e autenticação         | Concluída e aprovada |
-| 5    | Dashboard                             | Concluída e aprovada |
-| 6    | Receitas e despesas                   | Concluída e aprovada |
-| 7    | Contas bancárias                      | Concluída e aprovada |
-| 8    | Importação OFX e CSV                  | Não iniciada         |
-| 9    | Relatórios e gráficos                 | Não iniciada         |
-| 10   | Cartões de crédito                    | Não iniciada         |
-| 11   | Metas financeiras                     | Não iniciada         |
-| 12   | Testes de segurança e funcionamento   | Não iniciada         |
-| 13   | Publicação e configuração de produção | Não iniciada         |
+| Fase | Nome                                  | Status                          |
+| ---- | ------------------------------------- | ------------------------------- |
+| 1    | Planejamento e arquitetura            | Concluída e aprovada            |
+| 2    | Configuração do projeto               | Concluída e aprovada            |
+| 3    | Identidade visual e layout responsivo | Concluída e aprovada            |
+| 4    | Banco de dados e autenticação         | Concluída e aprovada            |
+| 5    | Dashboard                             | Concluída e aprovada            |
+| 6    | Receitas e despesas                   | Concluída e aprovada            |
+| 7    | Contas bancárias                      | Concluída e aprovada            |
+| 8    | Importação OFX e CSV                  | Concluída, aguardando aprovação |
+| 9    | Relatórios e gráficos                 | Não iniciada                    |
+| 10   | Cartões de crédito                    | Não iniciada                    |
+| 11   | Metas financeiras                     | Não iniciada                    |
+| 12   | Testes de segurança e funcionamento   | Não iniciada                    |
+| 13   | Publicação e configuração de produção | Não iniciada                    |
+
+## Fase 8 — itens
+
+| Item                                                             | Status                 |
+| ---------------------------------------------------------------- | ---------------------- |
+| Decisão T3: arquivo até 4 MB, envio direto                       | Aprovada               |
+| Leitura de OFX 1.x e 2.x (UTF-8 e Windows-1252)                  | Concluído              |
+| Leitura de CSV com mapeamento de colunas lembrado por conta      | Concluído              |
+| Prévia com edição de descrição e categoria e marcação por linha  | Concluído              |
+| Duplicidade: já importada, provável, parecida e arquivo repetido | Concluído              |
+| Confirmação tudo ou nada no banco                                | Concluído              |
+| Histórico com desfazer preservando alterações                    | Concluído              |
+| Limites: 4 MB e 5.000 movimentações (testado com 5.000)          | Concluído              |
+| Transferência entre contas próprias reconhecida na importação    | Não previsto; ver D-50 |
+
+### Validações da Fase 8 (15/12/2026)
+
+| Validação                         | Resultado                                                  |
+| --------------------------------- | ---------------------------------------------------------- |
+| Tipos, lint, formatação           | OK, 0 erros e 0 avisos                                     |
+| Testes unitários (Vitest)         | OK, 124 de 124 (34 novos)                                  |
+| Testes do banco (pgTAP)           | OK, 117 de 117 (16 novos)                                  |
+| Testes ponta a ponta (Playwright) | OK, 65 de 65 (7 novos)                                     |
+| Importação de 5.000 linhas        | OK: prévia em 2,3 s e gravação em 4,8 s, no ambiente local |
+| Teste do build com server-only    | OK, build bloqueado como esperado                          |
+| Build de produção                 | OK                                                         |
+| Dependências                      | 0 vulnerabilidades (Papa Parse 5.7.2 adicionado)           |
 
 ## Fase 7 — itens
 
@@ -237,4 +264,5 @@ Supabase local: PostgreSQL 17.12.
 
 - Recomendado ativar Dependency graph e Dependabot alerts no repositório (gratuito, feito por você no GitHub).
 - Revogar a chave legada HS256 do projeto Supabase: nenhum código do app depende dela (fazer junto com a configuração da nuvem).
-- Decisões T1, T3 e T4 e pendências P1 a P8 (ver DECISOES.md e o planejamento).
+- Decisão T1 e pendências P4, P5 e P7 seguem abertas (ver DECISOES.md e o planejamento); T2, T3, T4, P1, P2, P3, P6 e P8 já foram aprovadas.
+- Na publicação (Fase 13): manter o limite de 4 MB por arquivo de extrato (T3), que cabe no padrão da Vercel sem configuração extra.

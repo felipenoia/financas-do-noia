@@ -17,7 +17,7 @@
 | 9    | Relatórios e gráficos                 | Concluída e aprovada |
 | 10   | Cartões de crédito                    | Concluída e aprovada |
 | 11   | Metas financeiras                     | Concluída e aprovada |
-| 12   | Testes de segurança e funcionamento   | Não iniciada         |
+| 12   | Testes de segurança e funcionamento   | Em andamento         |
 | 13   | Publicação e configuração de produção | Não iniciada         |
 
 ## Fase 11 — itens

@@ -180,6 +180,14 @@ Estrutura aprovada no planejamento, criada à medida que cada fase começa: cód
 - `use-saved.ts` e `line-sheet.tsx` saíram de `features/cards/components` para `components/shared`, usados por cartões e metas.
 - Testes: unitários em `tests/unit/goals.test.ts`, pgTAP `12_goals` e Playwright `goals.spec.ts`.
 
+## Segurança e conta (Fase 12)
+
+- `proxy.ts` gera um nonce por requisição e aplica a CSP de `lib/security/headers.ts`; os cabeçalhos fixos estão no `next.config.ts`. O layout raiz renderiza tudo por requisição para os scripts levarem o nonce (D-70). O Zod é importado de `@/lib/zod` (regra de lint), que desliga o código gerado.
+- Exclusão de conta: `supabase/functions/delete-account/index.ts` (Deno, sem dependências, `verify_jwt` ligado em `supabase/config.jsonc`); `features/account/actions.ts` (Server Action) e `delete-request.ts` (chamada com novas tentativas); página pública `/conta-excluida`. Fluxo F4, decisões D-68 e D-69.
+- Exportação: `features/account/export.ts` (leitura paginada pelo RLS) e `csv.ts` (planilha protegida contra fórmulas); rota `/configuracoes/exportar/[formato]` (json ou csv) (D-71).
+- Testes: pgTAP `13_security_audit` (regras de RLS, políticas, chaves, views, funções e permissões, para qualquer tabela nova) e `14_account_deletion`; Playwright `security-api.spec.ts` (ataques diretos à API com dois usuários), `security-headers.spec.ts` (CSP sem violações em todas as telas), `account.spec.ts` (exportação, exclusão e o teste dedicado de F4) e `accessibility.spec.ts` (axe-core, WCAG 2.1 AA).
+- Para a Edge Function rodar no Supabase local, `npx supabase start` sobe o Edge Runtime; depois de mudar `supabase/functions`, a função recarrega sozinha.
+
 ## Tema e layout
 
 - Paleta em variáveis CSS no `:root` de `app/globals.css` (D-16). Tema escuro padrão.

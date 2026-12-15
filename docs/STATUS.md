@@ -25,7 +25,8 @@
 | Item                                                                                           | Status       |
 | ---------------------------------------------------------------------------------------------- | ------------ |
 | Definir o projeto Supabase de produção (P9: o projeto atual)                                   | Concluído    |
-| Definir o endereço do app (domínio) e o envio de e-mails (SMTP próprio, exigido pelo Supabase) | Em andamento |
+| Definir o endereço do app (P10: endereço gratuito .vercel.app)                                 | Concluído    |
+| Definir o envio de e-mails do Auth (SMTP próprio, exigido pelo Supabase)                       | Em andamento |
 | Aplicar as migrations e publicar a Edge Function `delete-account` (Verify JWT ligado)          | Pendente     |
 | Configurar o Auth na nuvem: URLs, token de 600 s, senha mínima, confirmação, modelos de e-mail | Pendente     |
 | Revogar a chave legada HS256                                                                   | Pendente     |

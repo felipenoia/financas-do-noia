@@ -390,3 +390,7 @@ Varredura automática com axe-core (regras WCAG 2.1 A e AA) em todas as telas, c
 ### P9 — Projeto Supabase de produção (aprovada em 15/12/2026)
 
 Opção escolhida: "Usar o projeto atual". O projeto Supabase já existente (o mesmo verificado em D-15) passa a ser o de produção. Antes de aplicar as migrations, o responsável confere no painel se há usuários ou tabelas de teste e os remove. O desenvolvimento continua no Supabase local (Docker), como até aqui.
+
+### P10 — Endereço do app (aprovada em 15/12/2026)
+
+Opção escolhida: "Endereço gratuito .vercel.app". O app usa o endereço gratuito que a Vercel atribui ao projeto, sem domínio próprio. Consequência registrada: sem domínio, o envio de e-mails do Auth fica restrito a provedores que aceitam remetente sem domínio verificado (ver P11). Um domínio próprio pode ser adicionado depois sem mudar o código, só as URLs no Supabase e a variável `SITE_URL`.

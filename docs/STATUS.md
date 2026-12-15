@@ -16,7 +16,7 @@
 | 8    | Importação OFX e CSV                  | Concluída e aprovada |
 | 9    | Relatórios e gráficos                 | Concluída e aprovada |
 | 10   | Cartões de crédito                    | Concluída e aprovada |
-| 11   | Metas financeiras                     | Não iniciada         |
+| 11   | Metas financeiras                     | Em andamento         |
 | 12   | Testes de segurança e funcionamento   | Não iniciada         |
 | 13   | Publicação e configuração de produção | Não iniciada         |
 

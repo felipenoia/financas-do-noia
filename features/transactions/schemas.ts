@@ -74,4 +74,38 @@ export const transactionSchema = z
 
 export type TransactionInput = z.output<typeof transactionSchema>;
 
+/** Descrição usada quando a transferência é registrada sem descrição. */
+export const DEFAULT_TRANSFER_DESCRIPTION = "Transferência";
+
+// Transferência entre contas do próprio usuário (Fase 7). É uma única linha
+// em transactions, sempre paga na própria data: não entra em receitas nem
+// despesas e muda o saldo das duas contas (R8).
+export const transferSchema = z
+  .object({
+    id: z
+      .string()
+      .transform((value) => (value === "" ? null : value))
+      .pipe(z.uuid().nullable()),
+    amount,
+    description: z
+      .string()
+      .trim()
+      .max(200, "Use até 200 caracteres.")
+      .transform((value) => (value === "" ? DEFAULT_TRANSFER_DESCRIPTION : value)),
+    accountId: z.uuid({ message: "Escolha a conta de origem." }),
+    destinationAccountId: z.uuid({ message: "Escolha a conta de destino." }),
+    occurredOn: isoDate("Informe uma data válida, como 31/12/2026."),
+    notes: z
+      .string()
+      .trim()
+      .max(500, "Use até 500 caracteres.")
+      .transform((value) => (value === "" ? null : value)),
+  })
+  .refine((data) => data.accountId !== data.destinationAccountId, {
+    message: "Escolha contas diferentes para origem e destino.",
+    path: ["destinationAccountId"],
+  });
+
+export type TransferInput = z.output<typeof transferSchema>;
+
 export const transactionIdSchema = z.uuid();

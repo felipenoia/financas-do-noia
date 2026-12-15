@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useState, useTransition, type ReactElement } from "react";
+import { Suspense, useEffect, useRef, useState, useTransition, type ReactElement } from "react";
 import { FormMessage } from "@/components/shared/form-message";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -12,7 +12,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { TransactionForm } from "@/features/transactions/components/transaction-form";
+import { EntryForm } from "@/features/transactions/components/entry-form";
 import { loadTransactionFormOptionsAction } from "@/features/transactions/options-action";
 import type { TransactionFormOptions } from "@/features/transactions/queries";
 
@@ -29,19 +29,10 @@ type OptionsState =
 
 // Folha de lançamento rápido (seção 8 do planejamento). Contas e categorias são
 // carregadas a cada abertura, para refletir o que acabou de ser cadastrado.
-// Transferências entram com as contas bancárias, na Fase 7.
 export function QuickAddSheet({ trigger, side }: QuickAddSheetProps) {
   const [open, setOpen] = useState(false);
   const [optionsState, setOptionsState] = useState<OptionsState>({ status: "idle" });
   const [, startTransition] = useTransition();
-  const pathname = usePathname();
-
-  // Fecha a folha ao navegar (ex.: link "Cadastrar conta" dentro dela).
-  const [lastPathname, setLastPathname] = useState(pathname);
-  if (pathname !== lastPathname) {
-    setLastPathname(pathname);
-    setOpen(false);
-  }
 
   function handleOpenChange(next: boolean) {
     setOpen(next);
@@ -59,15 +50,19 @@ export function QuickAddSheet({ trigger, side }: QuickAddSheetProps) {
 
   return (
     <Sheet open={open} onOpenChange={handleOpenChange}>
+      {/* Fecha a folha ao navegar (ex.: link "Cadastrar conta" dentro dela). */}
+      <Suspense fallback={null}>
+        <CloseOnNavigate onNavigate={() => setOpen(false)} />
+      </Suspense>
       <SheetTrigger render={trigger} />
       <SheetContent side={side} className="max-h-[92dvh] overflow-y-auto">
         <SheetHeader>
           <SheetTitle>Novo lançamento</SheetTitle>
-          <SheetDescription>Registre uma despesa ou receita.</SheetDescription>
+          <SheetDescription>Registre uma despesa, receita ou transferência.</SheetDescription>
         </SheetHeader>
         <div className="px-4 pb-6">
           {optionsState.status === "ready" ? (
-            <TransactionForm options={optionsState.options} />
+            <EntryForm options={optionsState.options} />
           ) : optionsState.status === "error" ? (
             <FormMessage tone="error">{optionsState.message}</FormMessage>
           ) : (
@@ -82,4 +77,24 @@ export function QuickAddSheet({ trigger, side }: QuickAddSheetProps) {
       </SheetContent>
     </Sheet>
   );
+}
+
+/**
+ * Avisa quando o endereço muda. Fica num componente à parte, dentro de
+ * Suspense, porque em rotas com parâmetro dinâmico o endereço só é conhecido
+ * na requisição (Cache Components, Next.js 16).
+ */
+function CloseOnNavigate({ onNavigate }: { onNavigate: () => void }) {
+  const pathname = usePathname();
+  const lastPathname = useRef(pathname);
+  const onNavigateRef = useRef(onNavigate);
+  useEffect(() => {
+    onNavigateRef.current = onNavigate;
+  });
+  useEffect(() => {
+    if (pathname === lastPathname.current) return;
+    lastPathname.current = pathname;
+    onNavigateRef.current();
+  }, [pathname]);
+  return null;
 }

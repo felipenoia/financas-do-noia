@@ -237,3 +237,23 @@ Mantida a abordagem da D-25: formulários com Server Actions e `useActionState`,
 ### D-44 — Datas sempre em DD/MM/AAAA (aprovada em 15/12/2026)
 
 A pedido do responsável ("a data pode deixar padrão português, DD/MM/AAAA"), os campos de data deixaram de usar o seletor nativo do navegador. Agora são campos de texto com máscara DD/MM/AAAA (barras automáticas, teclado numérico no celular), iguais em qualquer aparelho. O servidor aceita DD/MM/AAAA, recusa datas inexistentes (como 31/02) e grava AAAA-MM-DD no banco.
+
+## Decisões da Fase 7 (15/12/2026)
+
+### D-45 — Transferência no lançamento rápido
+
+A folha de lançamento ganhou a aba Transferência, ao lado de Despesa e Receita (seção 8 do planejamento). A transferência é uma linha só em `transactions` (R8): sempre paga na data informada, sem categoria, situação ou vencimento. Descrição vazia vira "Transferência". Editar ou excluir muda os dois lados juntos. Com menos de duas contas ativas, a aba orienta a cadastrar outra conta. Em Movimentações, transferências aparecem com filtro próprio e ficam fora dos totais de receitas e despesas. No extrato de uma conta, aparecem como entrada ou saída daquela conta.
+
+### D-46 — Conta arquivada
+
+Arquivar tira a conta das listas de lançamento e do saldo total (painel e página Contas), mas o histórico e o saldo continuam visíveis em "Arquivadas", e a conta pode ser reativada. O gatilho `check_account_active` recusa no banco movimentação nova numa conta arquivada, inclusive como destino de transferência, e recusa mover uma movimentação existente para ela. Editar uma movimentação antiga dessa conta continua permitido: o formulário mostra a conta como "(arquivada)" para a edição não trocar a conta sem querer. A confirmação de arquivar avisa quando o saldo não é zero.
+
+A mesma proteção do formulário vale para categorias arquivadas. Isso corrige um defeito da Fase 6: editar uma movimentação cuja categoria tinha sido arquivada trocava a categoria pela primeira da lista.
+
+### D-47 — Edição e exclusão de conta
+
+Todos os dados da conta podem ser editados, inclusive saldo inicial e data; o saldo é recalculado pela view `account_balances` (P1). Conta sem movimentações pode ser excluída. Com movimentações, a chave estrangeira do banco recusa a exclusão e a tela orienta a arquivar (regra "Conta com movimentações: não exclui, pode ser arquivada" do planejamento).
+
+### D-48 — Página da conta e rotas com parâmetro
+
+Cada conta tem a página `/contas/[id]` com saldo atual, saldo inicial, ações (editar, arquivar ou reativar, excluir) e o extrato do mês, que reaproveita a lista de Movimentações. Id inválido ou de outra pessoa mostra "Página não encontrada" (o RLS não devolve a linha). Por ser a primeira rota com parâmetro dinâmico, as leituras do endereço no layout (`usePathname` no destaque da navegação e no fechamento da folha) foram movidas para componentes pequenos dentro de `Suspense`, como pede o Next.js 16 com Cache Components; o restante do layout continua pré-renderizado.

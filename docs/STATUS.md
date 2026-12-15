@@ -1,36 +1,61 @@
 # Status do projeto — Finanças do Noia
 
-Última atualização: 15/12/2026 (Fase 6 aprovada; ajuste de datas D-44 incorporado).
+Última atualização: 15/12/2026 (Fase 7 concluída, aguardando aprovação).
 
 ## Fases
 
-| Fase | Nome                                  | Status               |
-| ---- | ------------------------------------- | -------------------- |
-| 1    | Planejamento e arquitetura            | Concluída e aprovada |
-| 2    | Configuração do projeto               | Concluída e aprovada |
-| 3    | Identidade visual e layout responsivo | Concluída e aprovada |
-| 4    | Banco de dados e autenticação         | Concluída e aprovada |
-| 5    | Dashboard                             | Concluída e aprovada |
-| 6    | Receitas e despesas                   | Concluída e aprovada |
-| 7    | Contas bancárias                      | Não iniciada         |
-| 8    | Importação OFX e CSV                  | Não iniciada         |
-| 9    | Relatórios e gráficos                 | Não iniciada         |
-| 10   | Cartões de crédito                    | Não iniciada         |
-| 11   | Metas financeiras                     | Não iniciada         |
-| 12   | Testes de segurança e funcionamento   | Não iniciada         |
-| 13   | Publicação e configuração de produção | Não iniciada         |
+| Fase | Nome                                  | Status                          |
+| ---- | ------------------------------------- | ------------------------------- |
+| 1    | Planejamento e arquitetura            | Concluída e aprovada            |
+| 2    | Configuração do projeto               | Concluída e aprovada            |
+| 3    | Identidade visual e layout responsivo | Concluída e aprovada            |
+| 4    | Banco de dados e autenticação         | Concluída e aprovada            |
+| 5    | Dashboard                             | Concluída e aprovada            |
+| 6    | Receitas e despesas                   | Concluída e aprovada            |
+| 7    | Contas bancárias                      | Concluída, aguardando aprovação |
+| 8    | Importação OFX e CSV                  | Não iniciada                    |
+| 9    | Relatórios e gráficos                 | Não iniciada                    |
+| 10   | Cartões de crédito                    | Não iniciada                    |
+| 11   | Metas financeiras                     | Não iniciada                    |
+| 12   | Testes de segurança e funcionamento   | Não iniciada                    |
+| 13   | Publicação e configuração de produção | Não iniciada                    |
+
+## Fase 7 — itens
+
+| Item                                                                        | Status    |
+| --------------------------------------------------------------------------- | --------- |
+| Saldo atual por conta e saldo total das contas ativas                       | Concluído |
+| Página da conta com extrato do mês                                          | Concluído |
+| Editar conta (inclusive saldo inicial e data)                               | Concluído |
+| Arquivar e reativar conta (D-46)                                            | Concluído |
+| Excluir conta sem movimentações; com histórico, orientar a arquivar (D-47)  | Concluído |
+| Transferências: registrar, editar, excluir, filtrar (D-45)                  | Concluído |
+| Banco recusa movimentação nova em conta arquivada                           | Concluído |
+| Correção: editar movimentação com categoria arquivada não troca a categoria | Concluído |
+
+### Validações da Fase 7 (15/12/2026)
+
+| Validação                         | Resultado                         |
+| --------------------------------- | --------------------------------- |
+| Tipos, lint, formatação           | OK, 0 erros e 0 avisos            |
+| Testes unitários (Vitest)         | OK, 90 de 90                      |
+| Testes do banco (pgTAP)           | OK, 101 de 101 (11 novos)         |
+| Testes ponta a ponta (Playwright) | OK, 58 de 58 (9 novos)            |
+| Teste do build com server-only    | OK, build bloqueado como esperado |
+| Build de produção                 | OK                                |
+| Dependências                      | 0 vulnerabilidades                |
 
 ## Fase 6 — itens
 
-| Item                                                                | Status    |
-| ------------------------------------------------------------------- | --------- |
-| Lançamento rápido (despesa e receita) em 3 toques                   | Concluído |
-| Lista por dia com filtros (mês, tipo, situação, categoria, conta)   | Concluído |
-| Busca pela descrição e totais do filtro                             | Concluído |
-| Edição, marcar como paga e exclusão com confirmação                 | Concluído |
-| Categorias personalizadas (criar, renomear, cor, arquivar, excluir) | Concluído |
-| Cadastro mínimo de conta (D-38)                                     | Concluído |
-| Transferências                                                      | Fase 7    |
+| Item                                                                | Status              |
+| ------------------------------------------------------------------- | ------------------- |
+| Lançamento rápido (despesa e receita) em 3 toques                   | Concluído           |
+| Lista por dia com filtros (mês, tipo, situação, categoria, conta)   | Concluído           |
+| Busca pela descrição e totais do filtro                             | Concluído           |
+| Edição, marcar como paga e exclusão com confirmação                 | Concluído           |
+| Categorias personalizadas (criar, renomear, cor, arquivar, excluir) | Concluído           |
+| Cadastro mínimo de conta (D-38)                                     | Concluído           |
+| Transferências                                                      | Concluído na Fase 7 |
 
 Ajuste pós-fase (PR 5, D-44): todos os campos de data usam DD/MM/AAAA com máscara e validação no servidor. Validado com 85 de 85 testes unitários e 49 de 49 ponta a ponta.
 

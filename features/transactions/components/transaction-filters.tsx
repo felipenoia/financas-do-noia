@@ -5,7 +5,7 @@ import { periodHref } from "@/components/shared/period-nav";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { hasActiveFilters, SEARCH_MAX_LENGTH } from "../filters";
+import { hasActiveFilters, SEARCH_MAX_LENGTH, TYPE_TO_URL } from "../filters";
 import type { TransactionFilters, TransactionFormOptions } from "../queries";
 
 type TransactionFiltersFormProps = {
@@ -62,6 +62,7 @@ export function TransactionFiltersForm({
             <option value="">Todos</option>
             <option value="despesa">Despesas</option>
             <option value="receita">Receitas</option>
+            <option value="transferencia">Transferências</option>
           </SelectField>
           <SelectField name="situacao" label="Situação" defaultValue={statusValue(filters)}>
             <option value="">Todas</option>
@@ -117,7 +118,7 @@ export function TransactionFiltersForm({
 }
 
 function typeValue(filters: TransactionFilters): string {
-  return filters.type === "expense" ? "despesa" : filters.type === "income" ? "receita" : "";
+  return filters.type ? TYPE_TO_URL[filters.type] : "";
 }
 
 function statusValue(filters: TransactionFilters): string {

@@ -1,7 +1,7 @@
 "use client";
 
 import { Ellipsis, Plus } from "lucide-react";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { usePathname } from "next/navigation";
 import { NavLink } from "./nav-link";
@@ -12,9 +12,7 @@ import { SignOutButton } from "./sign-out-button";
 // Barra inferior do celular (decisão P8): Painel, Movimentações, botão "+",
 // Cartões e menu "Mais".
 export function MobileNav() {
-  const pathname = usePathname();
   const [moreOpen, setMoreOpen] = useState(false);
-  const moreActive = mobileMoreItems.some((item) => isActivePath(pathname, item.href));
 
   return (
     <nav
@@ -50,9 +48,12 @@ export function MobileNav() {
             render={
               <button
                 type="button"
-                data-active={moreActive}
-                className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium text-muted-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring data-[active=true]:text-income"
+                className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium text-muted-foreground transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring has-data-more-active:text-income"
               >
+                {/* O destaque depende do endereço, conhecido só na requisição. */}
+                <Suspense fallback={null}>
+                  <MoreActiveFlag />
+                </Suspense>
                 <Ellipsis className="size-5" aria-hidden="true" />
                 <span>Mais</span>
               </button>
@@ -80,4 +81,11 @@ export function MobileNav() {
       </div>
     </nav>
   );
+}
+
+/** Marca o botão "Mais" quando a página atual está dentro dele. */
+function MoreActiveFlag() {
+  const pathname = usePathname();
+  const active = mobileMoreItems.some((item) => isActivePath(pathname, item.href));
+  return active ? <span data-more-active hidden /> : null;
 }

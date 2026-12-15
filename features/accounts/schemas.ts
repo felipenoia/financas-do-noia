@@ -25,7 +25,12 @@ const signedAmount = z.string().transform((value, ctx) => {
   return negative ? -cents : cents;
 });
 
-export const createAccountSchema = z.object({
+export const accountSchema = z.object({
+  // Vazio cria uma conta nova; com id, edita (Fase 7).
+  id: z
+    .string()
+    .transform((value) => (value === "" ? null : value))
+    .pipe(z.uuid().nullable()),
   name: z.string().trim().min(1, "Informe o nome da conta.").max(100, "Use até 100 caracteres."),
   bankName: z
     .string()
@@ -44,3 +49,5 @@ export const createAccountSchema = z.object({
     return iso;
   }),
 });
+
+export const accountIdSchema = z.uuid();

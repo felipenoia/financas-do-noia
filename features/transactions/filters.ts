@@ -7,9 +7,17 @@ import type { TransactionFilters } from "./queries";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
-const TYPE_FROM_URL = { despesa: "expense", receita: "income" } as const;
+const TYPE_FROM_URL = {
+  despesa: "expense",
+  receita: "income",
+  transferencia: "transfer",
+} as const;
 const STATUS_FROM_URL = { paga: "paid", pendente: "pending" } as const;
-const TYPE_TO_URL = { expense: "despesa", income: "receita" } as const;
+export const TYPE_TO_URL = {
+  expense: "despesa",
+  income: "receita",
+  transfer: "transferencia",
+} as const;
 const STATUS_TO_URL = { paid: "paga", pending: "pendente" } as const;
 
 export const SEARCH_MAX_LENGTH = 100;

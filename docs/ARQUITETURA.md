@@ -164,6 +164,14 @@ Estrutura aprovada no planejamento, criada à medida que cada fase começa: cód
 - Cálculos sobre as linhas agregadas reaproveitam `features/dashboard/summary.ts`, para os totais serem os mesmos do painel.
 - Testes: unitários em `tests/unit/reports.test.ts`, pgTAP `09_reports` e Playwright `reports.spec.ts`.
 
+## Cartões de crédito (Fase 10)
+
+- `features/cards/`: `schemas.ts` (cartão, compra, lançamento, pagamento, datas), `invoices.ts` (situação da fatura e fatura ainda não gravada; funções puras), `queries.ts`, `actions.ts` (cartão), `purchase-actions.ts` (compras, lançamentos, pagamentos, datas) e componentes da fatura.
+- Páginas `/cartoes` (lista e cadastro) e `/cartoes/[id]?fatura=AAAA-MM` (limite, fatura do mês, lançamentos e pagamentos). Formulários abrem em folha lateral (`components/shared/sheet-button.tsx`); editar, arquivar e excluir usam `components/shared/record-actions.tsx`, também nas contas.
+- Banco (migration `20261215000800`): faturas por cartão e mês (`ensure_card_invoice`, `invoice_default_dates`, `card_reference_month_for`), compras (`create_card_purchase`, `update_card_purchase`, `cancel_card_purchase`, `delete_card_purchase`), gatilhos de fatura fechada, cartão ativo, parcelas e pagamento até o valor em aberto; views `invoice_totals` e `card_limits` (security_invoker). `monthly_summary` e `monthly_account_summary` incluem os lançamentos do cartão no mês da fatura (D-59).
+- Importação de fatura (migration `20261215000900`): `confirm_card_import()`, `undo_import()` e `remove_kept_import_rows()` também para cartões, gatilho `mark_card_import_user_modified`; no app, `features/import/card-matching.ts` (regras de R3, funções puras), `card-preview.ts` e `components/card-preview-table.tsx` (D-62, D-63).
+- Testes: unitários em `tests/unit/cards.test.ts`, pgTAP `10_cards` e `11_card_import`, Playwright `cards.spec.ts` e `card-import.spec.ts`, com arquivos fictícios em `tests/fixtures/import/`.
+
 ## Tema e layout
 
 - Paleta em variáveis CSS no `:root` de `app/globals.css` (D-16). Tema escuro padrão.

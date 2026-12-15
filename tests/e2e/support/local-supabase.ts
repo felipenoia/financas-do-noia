@@ -115,6 +115,17 @@ export async function restAsUser(user: TestUser) {
       }
       return inserted;
     },
+    /** Chama uma função do banco (RPC) como o usuário. */
+    async rpc<T>(name: string, args: Record<string, unknown>) {
+      const response = await fetch(`${API_URL}/rest/v1/rpc/${name}`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(args),
+      });
+      if (!response.ok)
+        throw new Error(`Falha na função ${name}: ${response.status} ${await response.text()}`);
+      return (await response.json()) as T;
+    },
     async select<T>(table: string, query: string) {
       const response = await fetch(`${API_URL}/rest/v1/${table}?${query}`, { headers });
       if (!response.ok) throw new Error(`Falha ao ler ${table}: ${response.status}`);

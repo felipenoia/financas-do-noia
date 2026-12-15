@@ -159,7 +159,7 @@ test("excluir a conta exige a senha e a palavra EXCLUIR, e apaga tudo", async ({
   const changePassword = await anonRequest(
     "PUT",
     "/auth/v1/user",
-    { password: "Outra-senha-123" },
+    { password: `nova-${owner.user.password}` },
     token,
   );
   expect(changePassword.status).toBeGreaterThanOrEqual(400);

@@ -6,22 +6,28 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ImportHistory } from "@/features/import/components/import-history";
 import { ImportWizard } from "@/features/import/components/import-wizard";
 import { listImportBatches } from "@/features/import/queries";
+import { listCards } from "@/features/cards/queries";
 import { getTransactionFormOptions } from "@/features/transactions/queries";
 
 export const metadata: Metadata = { title: navItems.import.label };
 
-// Importação de extratos bancários (Fase 8): arquivo, colunas, prévia e
-// confirmação; histórico com desfazer. Sem conexão com bancos nem senhas.
-export default function ImportPage() {
+// Importação de extratos bancários (Fase 8) e de faturas de cartão (Fase 10):
+// arquivo, colunas, prévia e confirmação; histórico com desfazer. Sem conexão
+// com bancos nem senhas.
+type ImportPageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default function ImportPage({ searchParams }: ImportPageProps) {
   return (
     <>
       <PageHeader
         title={navItems.import.label}
-        description="Traga movimentações de arquivos OFX ou CSV. Nada é salvo antes da sua confirmação."
+        description="Traga movimentações de contas e faturas de cartão em arquivos OFX ou CSV. Nada é salvo antes da sua confirmação."
       />
       <div className="grid max-w-4xl grid-cols-1 gap-8">
         <Suspense fallback={<Skeleton className="h-56 w-full rounded-2xl" />}>
-          <Wizard />
+          <Wizard searchParams={searchParams} />
         </Suspense>
         <HowTo />
         <Suspense fallback={<Skeleton className="h-40 w-full rounded-2xl" />}>
@@ -32,9 +38,22 @@ export default function ImportPage() {
   );
 }
 
-async function Wizard() {
-  const options = await getTransactionFormOptions();
-  return <ImportWizard accounts={options.accounts} categories={options.categories} />;
+async function Wizard({ searchParams }: ImportPageProps) {
+  const [options, cards, params] = await Promise.all([
+    getTransactionFormOptions(),
+    listCards(),
+    searchParams,
+  ]);
+  // ?destino=card:<id> vem do botão "Importar fatura" do cartão.
+  const target = typeof params.destino === "string" ? params.destino : undefined;
+  return (
+    <ImportWizard
+      accounts={options.accounts}
+      cards={cards.filter((card) => !card.archived).map(({ id, name }) => ({ id, name }))}
+      categories={options.categories}
+      initialTarget={target}
+    />
+  );
 }
 
 async function HistorySection() {

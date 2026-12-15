@@ -14,8 +14,10 @@ import {
   suggestCsvMapping,
   type CsvMapping,
 } from "./parsers/csv";
+import { buildCardPreview, type CardImportPreview } from "./card-preview";
 import { buildPreview, dedupeHash, sha256Hex, type ImportPreview } from "./preview";
 import {
+  confirmCardImportSchema,
   confirmImportSchema,
   csvMappingSchema,
   csvPreferencesSchema,
@@ -37,7 +39,8 @@ export type PreviewResult =
       sample: string[][];
       mapping: CsvMapping;
     }
-  | { status: "preview"; preview: ImportPreview };
+  | { status: "preview"; preview: ImportPreview }
+  | { status: "card-preview"; preview: CardImportPreview };
 
 export type ImportActionResult = { ok: boolean; message: string };
 
@@ -55,9 +58,22 @@ function revalidateImportPages() {
   revalidatePath("/painel");
   revalidatePath("/movimentacoes");
   revalidatePath("/contas", "layout");
+  revalidatePath("/cartoes", "layout");
+  revalidatePath("/relatorios");
 }
 
-/** Lê o mapeamento salvo para a conta, se houver e for válido. */
+/** Destino do extrato: "account:<id>" (conta) ou "card:<id>" (cartão). */
+function parseTarget(
+  value: FormDataEntryValue | null,
+): { kind: "account" | "card"; id: string } | null {
+  if (typeof value !== "string") return null;
+  const [kind, id] = value.split(":");
+  if ((kind !== "account" && kind !== "card") || !z.uuid().safeParse(id).success || !id)
+    return null;
+  return { kind, id };
+}
+
+/** Lê o mapeamento salvo para a conta (ou o cartão), se houver e for válido. */
 function savedMapping(preferences: unknown, accountId: string): CsvMapping | null {
   if (typeof preferences !== "object" || preferences === null) return null;
   const parsed = csvPreferencesSchema.safeParse(
@@ -71,13 +87,14 @@ function savedMapping(preferences: unknown, accountId: string): CsvMapping | nul
  * colunas para o usuário mapear). Nada é gravado.
  */
 export async function previewImportAction(formData: FormData): Promise<PreviewResult> {
-  const accountId = formData.get("accountId");
+  const target = parseTarget(formData.get("target"));
   const file = formData.get("file");
   const mappingText = formData.get("mapping");
 
-  if (!z.uuid().safeParse(accountId).success || typeof accountId !== "string") {
-    return { status: "error", message: "Escolha a conta do extrato." };
+  if (!target) {
+    return { status: "error", message: "Escolha a conta ou o cartão do extrato." };
   }
+  const accountId = target.id;
   if (!(file instanceof File) || file.size === 0) {
     return { status: "error", message: "Escolha um arquivo OFX ou CSV." };
   }
@@ -89,12 +106,25 @@ export async function previewImportAction(formData: FormData): Promise<PreviewRe
   if (!userId) return { status: "error", message: SESSION_EXPIRED_MESSAGE };
 
   const [{ data: account }, { data: profile }] = await Promise.all([
-    supabase.from("accounts").select("id, name, archived_at").eq("id", accountId).maybeSingle(),
+    target.kind === "account"
+      ? supabase.from("accounts").select("id, name, archived_at").eq("id", target.id).maybeSingle()
+      : supabase.from("cards").select("id, name, archived_at").eq("id", target.id).maybeSingle(),
     supabase.from("profiles").select("preferences").eq("id", userId).maybeSingle(),
   ]);
-  if (!account) return { status: "error", message: "Conta não encontrada." };
+  if (!account) {
+    return {
+      status: "error",
+      message: target.kind === "account" ? "Conta não encontrada." : "Cartão não encontrado.",
+    };
+  }
   if (account.archived_at) {
-    return { status: "error", message: "Esta conta está arquivada. Reative-a para importar." };
+    return {
+      status: "error",
+      message:
+        target.kind === "account"
+          ? "Esta conta está arquivada. Reative-a para importar."
+          : "Este cartão está arquivado. Reative-o para importar.",
+    };
   }
 
   const bytes = new Uint8Array(await file.arrayBuffer());
@@ -161,6 +191,19 @@ export async function previewImportAction(formData: FormData): Promise<PreviewRe
   }
 
   try {
+    if (target.kind === "card") {
+      const preview = await buildCardPreview({
+        cardId: target.id,
+        cardName: account.name,
+        fileName,
+        fileType: isOfx ? "ofx" : "csv",
+        fileSha256: sha256Hex(bytes),
+        mapping,
+        rows,
+        skipped,
+      });
+      return { status: "card-preview", preview };
+    }
     const preview = await buildPreview({
       accountId,
       accountName: account.name,
@@ -225,29 +268,7 @@ export async function confirmImportAction(
   }
 
   // Guarda o mapeamento do CSV para o próximo arquivo desta conta.
-  if (data.mapping) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("preferences")
-      .eq("id", userId)
-      .maybeSingle();
-    const preferences =
-      typeof profile?.preferences === "object" &&
-      profile.preferences !== null &&
-      !Array.isArray(profile.preferences)
-        ? profile.preferences
-        : {};
-    const current = csvPreferencesSchema.safeParse(preferences.csvMappings);
-    await supabase
-      .from("profiles")
-      .update({
-        preferences: {
-          ...preferences,
-          csvMappings: { ...(current.success ? current.data : {}), [data.accountId]: data.mapping },
-        },
-      })
-      .eq("id", userId);
-  }
+  if (data.mapping) await saveMapping(supabase, userId, data.accountId, data.mapping);
 
   revalidateImportPages();
   const count = data.rows.length;
@@ -256,6 +277,134 @@ export async function confirmImportAction(
     imported: count,
     message: count === 1 ? "1 movimentação importada." : `${count} movimentações importadas.`,
   };
+}
+
+type ServerClient = Awaited<ReturnType<typeof createSupabaseServerClient>>;
+
+/** Guarda o mapeamento de colunas do CSV no perfil, por conta ou cartão. */
+async function saveMapping(
+  supabase: ServerClient,
+  userId: string,
+  targetId: string,
+  mapping: CsvMapping,
+) {
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("preferences")
+    .eq("id", userId)
+    .maybeSingle();
+  const preferences =
+    typeof profile?.preferences === "object" &&
+    profile.preferences !== null &&
+    !Array.isArray(profile.preferences)
+      ? profile.preferences
+      : {};
+  const current = csvPreferencesSchema.safeParse(preferences.csvMappings);
+  await supabase
+    .from("profiles")
+    .update({
+      preferences: {
+        ...preferences,
+        csvMappings: { ...(current.success ? current.data : {}), [targetId]: mapping },
+      },
+    })
+    .eq("id", userId);
+}
+
+const CARD_IMPORT_MESSAGES: Record<string, string> = {
+  "Todas as linhas deste extrato já estão no cartão.":
+    "Todas as linhas marcadas já estão no cartão. Nada foi importado.",
+  "A compra escolhida para a parcela não foi encontrada.":
+    "Uma compra do cartão mudou depois da prévia. Leia o arquivo de novo.",
+  "A parcela não completa a compra escolhida.":
+    "Uma compra do cartão mudou depois da prévia. Leia o arquivo de novo.",
+  "Cartão arquivado não recebe novos lançamentos.":
+    "Este cartão está arquivado. Reative-o para importar.",
+};
+
+/**
+ * Grava o extrato de cartão escolhido na prévia, de uma vez (tudo ou nada).
+ * O banco repete as checagens de identificador e de parcela conhecida (R3).
+ */
+export async function confirmCardImportAction(
+  input: unknown,
+): Promise<ImportActionResult & { imported?: number }> {
+  const parsed = confirmCardImportSchema.safeParse(input);
+  if (!parsed.success) {
+    const missingCategory = parsed.error.issues.some((issue) => issue.path.at(-1) === "categoryId");
+    return {
+      ok: false,
+      message: missingCategory
+        ? "Escolha a categoria de todas as linhas marcadas."
+        : "Confira as linhas da prévia: há valores inválidos.",
+    };
+  }
+  const data = parsed.data;
+
+  const { supabase, userId } = await requireUserId();
+  if (!userId) return { ok: false, message: SESSION_EXPIRED_MESSAGE };
+
+  const rows = data.rows.map((row) => ({
+    action: row.action,
+    amount_cents: row.amountCents,
+    description: row.description,
+    posted_on: row.date,
+    category_id: row.categoryId,
+    external_id: row.externalId,
+    dedupe_hash: dedupeHash({
+      date: row.date,
+      amountCents: row.action === "refund" ? -row.amountCents : row.amountCents,
+      description: row.description,
+    }),
+    installment_number: row.installmentNumber,
+    installment_count: row.installmentCount,
+    purchase_id: row.purchaseId,
+  }));
+
+  const { data: result, error } = await supabase.rpc("confirm_card_import", {
+    p_card_id: data.cardId,
+    p_invoice_month: `${data.invoiceMonth}-01`,
+    p_file_name: data.fileName,
+    p_file_type: data.fileType,
+    p_file_sha256: data.fileSha256,
+    p_rows_total: data.rowsTotal,
+    p_rows: rows,
+  });
+  if (error) {
+    const known = CARD_IMPORT_MESSAGES[error.message];
+    const message =
+      known ??
+      (error.code === "23514" || error.code === "23503"
+        ? "Cartão arquivado ou categoria inválida. Atualize a página e tente de novo."
+        : GENERIC_ERROR);
+    return { ok: false, message };
+  }
+
+  if (data.mapping) await saveMapping(supabase, userId, data.cardId, data.mapping);
+
+  revalidateImportPages();
+  const summary = result?.[0];
+  const created = summary?.created ?? 0;
+  const linked = summary?.linked ?? 0;
+  const skippedRows = summary?.skipped ?? 0;
+  const parts = [
+    created > 0 || linked === 0
+      ? created === 1
+        ? "1 lançamento importado"
+        : `${created} lançamentos importados`
+      : null,
+    linked > 0
+      ? linked === 1
+        ? "1 parcela ligada à compra que já existia"
+        : `${linked} parcelas ligadas às compras que já existiam`
+      : null,
+    skippedRows > 0
+      ? skippedRows === 1
+        ? "1 já estava no cartão"
+        : `${skippedRows} já estavam no cartão`
+      : null,
+  ].filter(Boolean);
+  return { ok: true, imported: created + linked, message: `${parts.join(", ")}.` };
 }
 
 const batchIdSchema = z.uuid();
@@ -267,6 +416,11 @@ export async function undoImportAction(batchId: string): Promise<ImportActionRes
   const { supabase, userId } = await requireUserId();
   if (!userId) return { ok: false, message: SESSION_EXPIRED_MESSAGE };
 
+  const { data: batch } = await supabase
+    .from("import_batches")
+    .select("card_id")
+    .eq("id", batchId)
+    .maybeSingle();
   const { data, error } = await supabase.rpc("undo_import", { p_batch_id: batchId });
   if (error)
     return { ok: false, message: error.code === "P0002" ? BATCH_NOT_FOUND : GENERIC_ERROR };
@@ -278,7 +432,9 @@ export async function undoImportAction(batchId: string): Promise<ImportActionRes
     ok: true,
     message:
       kept > 0
-        ? `${removed} removidas, ${kept} mantidas porque você as alterou.`
+        ? `${removed} removidas, ${kept} mantidas porque ${
+            batch?.card_id ? "você as alterou ou outro extrato as usa" : "você as alterou"
+          }.`
         : `Importação desfeita: ${removed} removidas.`,
   };
 }

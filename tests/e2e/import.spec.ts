@@ -16,7 +16,7 @@ function brl(text: string): RegExp {
 
 async function readFile(page: Page, path: string, account?: string) {
   await page.goto("/importar");
-  if (account) await page.getByLabel("Conta do extrato").selectOption({ label: account });
+  if (account) await page.getByLabel("Extrato de").selectOption({ label: account });
   await page.getByLabel("Arquivo OFX ou CSV").setInputFiles(path);
   await page.getByRole("button", { name: "Ler arquivo" }).click();
 }
@@ -193,9 +193,9 @@ test("não é possível importar para a conta de outra pessoa, nem manipulando o
   await signIn(page, user);
 
   await page.goto("/importar");
-  await page.getByLabel("Conta do extrato").evaluate((select: HTMLSelectElement, id: string) => {
+  await page.getByLabel("Extrato de").evaluate((select: HTMLSelectElement, id: string) => {
     const option = select.options[0];
-    if (option) option.value = id;
+    if (option) option.value = `account:${id}`;
   }, otherAccount);
   await page.getByLabel("Arquivo OFX ou CSV").setInputFiles(OFX);
   await page.getByRole("button", { name: "Ler arquivo" }).click();

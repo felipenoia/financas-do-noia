@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileUp, Plus } from "lucide-react";
 import Link from "next/link";
 import { MoneyText } from "@/components/shared/money-text";
 import { SheetButton } from "@/components/shared/sheet-button";
@@ -176,6 +176,13 @@ export function InvoiceSection({
             >
               <CardEntryForm cardId={card.id} categories={categories} />
             </SheetButton>
+            <Link
+              href={`/importar?destino=card:${card.id}`}
+              className={cn(buttonVariants({ variant: "secondary", size: "lg" }), "h-10")}
+            >
+              <FileUp aria-hidden="true" />
+              Importar fatura
+            </Link>
           </>
         ) : null}
         {invoice.id && invoice.openCents > 0 ? (

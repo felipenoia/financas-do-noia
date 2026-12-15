@@ -1,6 +1,6 @@
 # Status do projeto — Finanças do Noia
 
-Última atualização: 15/12/2026 (Fase 6 aprovada).
+Última atualização: 15/12/2026 (Fase 6 aprovada; ajuste de datas D-44 incorporado).
 
 ## Fases
 
@@ -31,6 +31,8 @@
 | Categorias personalizadas (criar, renomear, cor, arquivar, excluir) | Concluído |
 | Cadastro mínimo de conta (D-38)                                     | Concluído |
 | Transferências                                                      | Fase 7    |
+
+Ajuste pós-fase (PR 5, D-44): todos os campos de data usam DD/MM/AAAA com máscara e validação no servidor. Validado com 85 de 85 testes unitários e 49 de 49 ponta a ponta.
 
 ### Validações da Fase 6 (15/12/2026)
 

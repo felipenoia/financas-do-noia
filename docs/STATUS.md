@@ -1,24 +1,38 @@
 # Status do projeto — Finanças do Noia
 
-Última atualização: 15/12/2026 (Fase 12 concluída, em revisão).
+Última atualização: 15/12/2026 (Fase 12 aprovada; Fase 13 em andamento).
 
 ## Fases
 
-| Fase | Nome                                  | Status                |
-| ---- | ------------------------------------- | --------------------- |
-| 1    | Planejamento e arquitetura            | Concluída e aprovada  |
-| 2    | Configuração do projeto               | Concluída e aprovada  |
-| 3    | Identidade visual e layout responsivo | Concluída e aprovada  |
-| 4    | Banco de dados e autenticação         | Concluída e aprovada  |
-| 5    | Dashboard                             | Concluída e aprovada  |
-| 6    | Receitas e despesas                   | Concluída e aprovada  |
-| 7    | Contas bancárias                      | Concluída e aprovada  |
-| 8    | Importação OFX e CSV                  | Concluída e aprovada  |
-| 9    | Relatórios e gráficos                 | Concluída e aprovada  |
-| 10   | Cartões de crédito                    | Concluída e aprovada  |
-| 11   | Metas financeiras                     | Concluída e aprovada  |
-| 12   | Testes de segurança e funcionamento   | Concluída, em revisão |
-| 13   | Publicação e configuração de produção | Não iniciada          |
+| Fase | Nome                                  | Status               |
+| ---- | ------------------------------------- | -------------------- |
+| 1    | Planejamento e arquitetura            | Concluída e aprovada |
+| 2    | Configuração do projeto               | Concluída e aprovada |
+| 3    | Identidade visual e layout responsivo | Concluída e aprovada |
+| 4    | Banco de dados e autenticação         | Concluída e aprovada |
+| 5    | Dashboard                             | Concluída e aprovada |
+| 6    | Receitas e despesas                   | Concluída e aprovada |
+| 7    | Contas bancárias                      | Concluída e aprovada |
+| 8    | Importação OFX e CSV                  | Concluída e aprovada |
+| 9    | Relatórios e gráficos                 | Concluída e aprovada |
+| 10   | Cartões de crédito                    | Concluída e aprovada |
+| 11   | Metas financeiras                     | Concluída e aprovada |
+| 12   | Testes de segurança e funcionamento   | Concluída e aprovada |
+| 13   | Publicação e configuração de produção | Em andamento         |
+
+## Fase 13 — itens
+
+| Item                                                                                           | Status       |
+| ---------------------------------------------------------------------------------------------- | ------------ |
+| Definir o projeto Supabase de produção                                                         | Em andamento |
+| Definir o endereço do app (domínio) e o envio de e-mails (SMTP próprio, exigido pelo Supabase) | Pendente     |
+| Aplicar as migrations e publicar a Edge Function `delete-account` (Verify JWT ligado)          | Pendente     |
+| Configurar o Auth na nuvem: URLs, token de 600 s, senha mínima, confirmação, modelos de e-mail | Pendente     |
+| Revogar a chave legada HS256                                                                   | Pendente     |
+| Publicar na Vercel com as variáveis de ambiente (sem `NEXT_PUBLIC_`)                           | Pendente     |
+| Verificação em produção: cadastro, login, isolamento entre usuários, cabeçalhos e exclusão     | Pendente     |
+
+Observação (pesquisa de 15/12/2026): o servidor de e-mail padrão do Supabase só entrega para membros da equipe do projeto, com limite de 2 mensagens por hora, e não é indicado para produção ([documentação](https://supabase.com/docs/guides/auth/auth-smtp)). Para que qualquer pessoa consiga confirmar o cadastro e recuperar a senha, a produção precisa de um provedor de SMTP próprio.
 
 ## Fase 12 — itens
 

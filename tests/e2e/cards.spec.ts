@@ -116,6 +116,16 @@ test("fatura fechada: paga pela conta, sem contar a despesa duas vezes", async (
   });
   await signIn(page, user);
 
+  // Painel: a fatura vencida aparece uma vez em Contas a pagar, com link para ela.
+  await page.goto("/painel");
+  const payables = page.getByRole("region", { name: "Contas a pagar" });
+  await expect(payables.getByRole("link", { name: "Fatura Cartão de teste" })).toHaveAttribute(
+    "href",
+    `/cartoes/${cardId}?fatura=${month}`,
+  );
+  await expect(payables).toContainText(brl("R$ 300,00"));
+  await expect(payables).toContainText("Atrasada desde");
+
   await page.goto(`/cartoes/${cardId}?fatura=${month}`);
   await expect(page.getByTestId("situacao-fatura")).toHaveText("Vencida");
 
@@ -146,6 +156,10 @@ test("fatura fechada: paga pela conta, sem contar a despesa duas vezes", async (
   );
   await expect(page.getByRole("region", { name: "Totais do filtro" })).not.toContainText(
     brl("R$ 300,00"),
+  );
+  await page.goto("/painel");
+  await expect(page.getByRole("region", { name: "Contas a pagar" })).not.toContainText(
+    "Fatura Cartão de teste",
   );
 });
 

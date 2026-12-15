@@ -1,0 +1,94 @@
+# Publica o banco e a Edge Function no projeto Supabase de produção (decisão D-73 em docs/DECISOES.md).
+# Só roda quando acionado à mão, na branch main, e usa os segredos do ambiente "producao" do GitHub.
+# Modo "simular": mostra as migrations que seriam aplicadas e não altera nada.
+# Modo "aplicar": aplica as migrations novas e publica a função delete-account.
+# Nunca envia dados de exemplo (seed) nem altera as configurações de Auth do projeto.
+name: Publicar no Supabase
+
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "simular (só mostra o que mudaria) ou aplicar"
+        type: choice
+        options:
+          - simular
+          - aplicar
+        default: simular
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-producao
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    name: Supabase (${{ inputs.modo }})
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: producao
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - name: Conferir os segredos do ambiente
+        run: |
+          missing=0
+          for name in SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD SUPABASE_PROJECT_REF; do
+            if [ -z "${!name}" ]; then echo "::error::Segredo $name não cadastrado no ambiente producao."; missing=1; fi
+          done
+          if ! printf '%s' "$SUPABASE_PROJECT_REF" | grep -Eq '^[a-z]{20}$'; then
+            echo "::error::SUPABASE_PROJECT_REF deve ter 20 letras minúsculas (Project Settings → General → Project ID)."
+            missing=1
+          fi
+          exit "$missing"
+
+      - name: Baixar o código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar o Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar a CLI do Supabase (versão do package-lock.json)
+        run: npm ci --ignore-scripts
+
+      - name: Ligar ao projeto
+        run: npx supabase link --project-ref "$SUPABASE_PROJECT_REF"
+
+      - name: Migrations já aplicadas e pendentes
+        run: npx supabase migration list --remote
+
+      - name: Simular as migrations
+        run: npx supabase db push --remote --skip-vault --dry-run
+
+      - name: Aplicar as migrations
+        if: inputs.modo == 'aplicar'
+        run: npx supabase db push --remote --skip-vault --yes
+
+      - name: Publicar a função delete-account (Verify JWT ligado pelo config.jsonc)
+        if: inputs.modo == 'aplicar'
+        run: npx supabase functions deploy delete-account --use-api --yes
+
+      - name: Conferir que a função recusa chamadas sem login
+        if: inputs.modo == 'aplicar'
+        run: |
+          status=$(curl -s -o /dev/null -w '%{http_code}' -X POST \
+            "https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/delete-account")
+          echo "Resposta sem token: HTTP $status"
+          if [ "$status" != "401" ]; then
+            echo "::error::A função deveria responder 401 sem token. Confira Verify JWT no painel."
+            exit 1
+          fi
+
+      - name: Situação final das migrations
+        if: inputs.modo == 'aplicar'
+        run: npx supabase migration list --remote

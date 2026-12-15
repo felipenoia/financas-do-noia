@@ -398,3 +398,11 @@ Opção escolhida: "Endereço gratuito .vercel.app". O app usa o endereço gratu
 ### P11 — Envio de e-mails do Auth (aprovada em 15/12/2026)
 
 Opção escolhida: "Padrão do Supabase por enquanto". Nesta fase só o responsável usa o sistema, para validação; o servidor de e-mail padrão do Supabase entrega apenas para membros da equipe do projeto, até 2 mensagens por hora. Antes de abrir o cadastro a outras pessoas, trocar para um Gmail dedicado com senha de app (SMTP próprio), configurado direto no painel do Supabase. Enquanto o SMTP padrão estiver ativo, os modelos de e-mail podem não aceitar personalização em projetos gratuitos ([changelog do Supabase](https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier)).
+
+### P12 — Como publicar o banco e a função (aprovada em 15/12/2026)
+
+Opção escolhida: "Workflow no GitHub Actions".
+
+### D-73 — Workflow de publicação no Supabase
+
+`.github/workflows/supabase-deploy.yml`, acionado só à mão (`workflow_dispatch`) e só na `main`. Usa o ambiente `producao` do GitHub, que guarda os três segredos (token de acesso, senha do banco e id do projeto) e exige aprovação do responsável a cada execução. Modo `simular` (padrão) mostra as migrations pendentes sem alterar nada; modo `aplicar` roda `supabase db push`, publica a função `delete-account` sem Docker (`--use-api`, com Verify JWT ligado pelo `config.jsonc`) e confere que a função responde 401 sem login. A CLI é a mesma versão fixada no `package-lock.json` (`npm ci --ignore-scripts`), e as actions são fixadas por commit, como em D-14. O workflow não envia seed nem altera o Auth, que é configurado no painel. Passo a passo em `docs/PUBLICACAO.md`.

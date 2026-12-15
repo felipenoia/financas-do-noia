@@ -98,6 +98,10 @@ export async function restAsUser(user: TestUser) {
   };
 
   return {
+    token,
+    /** Requisição crua à API REST, para testes de ataque (não lança erro). */
+    request: (method: string, path: string, body?: unknown, extra?: Record<string, string>) =>
+      rawRequest(`${API_URL}${path}`, method, { ...headers, ...extra }, body),
     /** Insere uma linha por vez (o PostgREST exige as mesmas chaves num lote). */
     async insert<T extends Record<string, unknown>>(table: string, rows: T[]) {
       const inserted: Array<T & { id: string }> = [];
@@ -132,4 +136,38 @@ export async function restAsUser(user: TestUser) {
       return (await response.json()) as T[];
     },
   };
+}
+
+export type RawResponse = { status: number; body: unknown };
+
+async function rawRequest(
+  url: string,
+  method: string,
+  headers: Record<string, string>,
+  body?: unknown,
+): Promise<RawResponse> {
+  const response = await fetch(url, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await response.text();
+  let parsed: unknown = text;
+  try {
+    parsed = text ? (JSON.parse(text) as unknown) : null;
+  } catch {
+    // Corpo que não é JSON fica como texto.
+  }
+  return { status: response.status, body: parsed };
+}
+
+/** Requisição sem login: só a chave pública, como qualquer visitante. */
+export function anonRequest(method: string, path: string, body?: unknown, token?: string) {
+  const { API_URL, PUBLISHABLE_KEY } = localStatus();
+  const headers: Record<string, string> = {
+    apikey: PUBLISHABLE_KEY,
+    "Content-Type": "application/json",
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return rawRequest(`${API_URL}${path}`, method, headers, body);
 }

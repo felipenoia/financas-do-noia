@@ -21,6 +21,8 @@ type ConfirmDialogProps = {
   pendingLabel: string;
   /** Ação confirmada. O diálogo fecha quando ela termina. */
   onConfirm: () => Promise<void>;
+  /** "default" para confirmações que não destroem nada (ex.: concluir meta). */
+  confirmVariant?: "destructive" | "default";
 };
 
 /** Confirmação antes de ações destrutivas, como excluir (seção 9). */
@@ -31,6 +33,7 @@ export function ConfirmDialog({
   confirmLabel,
   pendingLabel,
   onConfirm,
+  confirmVariant = "destructive",
 }: ConfirmDialogProps) {
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -55,7 +58,7 @@ export function ConfirmDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>Cancelar</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" disabled={pending} onClick={handleConfirm}>
+          <AlertDialogAction variant={confirmVariant} disabled={pending} onClick={handleConfirm}>
             {pending ? pendingLabel : confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>

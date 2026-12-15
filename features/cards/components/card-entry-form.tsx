@@ -14,7 +14,7 @@ import { saveCardEntryAction } from "../purchase-actions";
 import type { ExpenseCategory, InvoiceLine } from "../queries";
 import { CARD_ENTRY_KINDS, CARD_ENTRY_LABELS, type CardEntryKind } from "../schemas";
 
-import { useSaved } from "./use-saved";
+import { useSaved } from "@/components/shared/use-saved";
 
 type CardEntryFormProps = {
   cardId: string;

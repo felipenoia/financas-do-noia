@@ -19,7 +19,7 @@ export const isoDate = (message: string) =>
     return iso;
   });
 
-const optionalIsoDate = (message: string) =>
+export const optionalIsoDate = (message: string) =>
   z.string().transform((value, ctx) => {
     if (value.trim() === "") return null;
     const iso = toIsoDate(value);

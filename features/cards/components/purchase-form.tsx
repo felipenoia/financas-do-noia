@@ -13,7 +13,7 @@ import { centsToInput } from "@/lib/money";
 import { savePurchaseAction } from "../purchase-actions";
 import type { ExpenseCategory, PurchaseRow } from "../queries";
 import { MAX_INSTALLMENTS } from "../schemas";
-import { useSaved } from "./use-saved";
+import { useSaved } from "@/components/shared/use-saved";
 
 type PurchaseFormProps = {
   cardId: string;

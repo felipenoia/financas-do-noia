@@ -30,7 +30,7 @@ import type {
 import { CARD_ENTRY_LABELS } from "../schemas";
 import { CardEntryForm } from "./card-entry-form";
 import { InvoiceDatesForm } from "./invoice-dates-form";
-import { LineSheet } from "./line-sheet";
+import { LineSheet } from "@/components/shared/line-sheet";
 import { PaymentForm } from "./payment-form";
 import { PurchaseForm } from "./purchase-form";
 

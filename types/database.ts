@@ -498,6 +498,13 @@ export type Database = {
             referencedRelation: "financial_goals";
             referencedColumns: ["id", "user_id"];
           },
+          {
+            foreignKeyName: "goal_contributions_goal_id_user_id_fkey";
+            columns: ["goal_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "goal_progress";
+            referencedColumns: ["goal_id", "user_id"];
+          },
         ];
       };
       import_batches: {
@@ -763,6 +770,26 @@ export type Database = {
           limit_cents: number;
           used_cents: number | null;
           user_id: string;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
+      goal_progress: {
+        Row: {
+          archived_at: string | null;
+          archived_reason: string | null;
+          created_at: string;
+          deadline: string | null;
+          deposits_cents: number | null;
+          goal_id: string;
+          last_movement_on: string | null;
+          movements: number | null;
+          name: string;
+          progress_percent: number | null;
+          saved_cents: number | null;
+          target_cents: number;
+          user_id: string;
+          withdrawals_cents: number | null;
         };
         ComputedFields: never;
         Relationships: [];

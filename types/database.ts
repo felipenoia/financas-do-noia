@@ -727,7 +727,25 @@ export type Database = {
       };
     };
     Functions: {
-      [_ in never]: never;
+      confirm_import: {
+        Args: {
+          p_account_id: string;
+          p_file_name: string;
+          p_file_sha256: string;
+          p_file_type: string;
+          p_rows: Json;
+          p_rows_total: number;
+        };
+        Returns: string;
+      };
+      remove_kept_import_rows: { Args: { p_batch_id: string }; Returns: number };
+      undo_import: {
+        Args: { p_batch_id: string };
+        Returns: {
+          kept: number;
+          removed: number;
+        }[];
+      };
     };
     Enums: {
       [_ in never]: never;

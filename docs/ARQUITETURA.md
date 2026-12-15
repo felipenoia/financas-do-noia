@@ -148,6 +148,14 @@ Estrutura aprovada no planejamento, criada à medida que cada fase começa: cód
 - Transferências: `transferSchema` e `saveTransferAction` em `features/transactions/`, formulário `transfer-form.tsx` e `entry-form.tsx` (abas Despesa, Receita e Transferência, D-45). A lista de Movimentações inclui transferências, com filtro `?tipo=transferencia`.
 - Gatilho `check_account_active` (migration `20261215000500`): conta arquivada não recebe movimentação nova (D-46). Testes pgTAP em `07_accounts` e Playwright em `accounts.spec.ts`.
 
+## Importação de extratos (Fase 8)
+
+- `features/import/`: `normalize.ts` (valores, datas, codificação e descrições), `parsers/ofx.ts` (OFX 1.x e 2.x), `parsers/csv.ts` (Papa Parse e mapeamento de colunas), `dedupe.ts` (duplicidade certa, provável e possível; sugestão de categoria), `preview.ts` (prévia, só leituras), `actions.ts` (prévia, confirmação, desfazer) e componentes do assistente e do histórico.
+- Página `/importar`: assistente em 4 passos (arquivo, colunas, prévia, pronto) e histórico com desfazer.
+- Banco (migration `20261215000600`): `confirm_import()`, `undo_import()` e `remove_kept_import_rows()`, todas INVOKER com `search_path` vazio e sem EXECUTE para `anon`; gatilho `mark_import_user_modified`. O índice único `(account_id, external_id)` barra FITID repetido.
+- Limite de envio: 4 MB por arquivo e 5.000 movimentações (T3); `bodySizeLimit` das Server Actions em 4,4 MB no `next.config.ts`.
+- Testes: unitários em `tests/unit/import-parsers.test.ts` com arquivos fictícios em `tests/fixtures/import/`, pgTAP `08_import` e Playwright `import.spec.ts`.
+
 ## Tema e layout
 
 - Paleta em variáveis CSS no `:root` de `app/globals.css` (D-16). Tema escuro padrão.

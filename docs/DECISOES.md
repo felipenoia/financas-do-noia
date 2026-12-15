@@ -5,12 +5,12 @@ https://claude.ai/artifact/2m4XrgJs1t6RUdBWvg1kDb
 
 ## Decisões técnicas da Fase 1
 
-| ID  | Decisão                                  | Recomendação do planejamento                  | Precisa antes da fase | Status                     |
-| --- | ---------------------------------------- | --------------------------------------------- | --------------------- | -------------------------- |
-| T1  | Onde fica a exclusão de conta            | Edge Function com a chave só no Supabase (F4) | 12                    | Pendente                   |
-| T2  | Nomes de rotas e código                  | Rotas em português, código em inglês          | 2                     | **Aprovada em 14/12/2026** |
-| T3  | Envio de arquivos de importação até 5 MB | Sem recomendação ainda; será testado antes    | 8                     | Pendente                   |
-| T4  | Cor do texto nos botões verdes           | Texto escuro `#101311`, por contraste         | 3                     | **Aprovada em 14/12/2026** |
+| ID  | Decisão                         | Recomendação do planejamento                  | Precisa antes da fase | Status                     |
+| --- | ------------------------------- | --------------------------------------------- | --------------------- | -------------------------- |
+| T1  | Onde fica a exclusão de conta   | Edge Function com a chave só no Supabase (F4) | 12                    | Pendente                   |
+| T2  | Nomes de rotas e código         | Rotas em português, código em inglês          | 2                     | **Aprovada em 14/12/2026** |
+| T3  | Envio de arquivos de importação | Até 4 MB, envio direto por Server Action      | 8                     | **Aprovada em 15/12/2026** |
+| T4  | Cor do texto nos botões verdes  | Texto escuro `#101311`, por contraste         | 3                     | **Aprovada em 14/12/2026** |
 
 Pendências de regras de negócio: P1, P3, P6 e P8 aprovadas (ver abaixo); P2, P4, P5 e P7 seguem abertas, cada uma com a fase indicada no planejamento.
 
@@ -257,3 +257,29 @@ Todos os dados da conta podem ser editados, inclusive saldo inicial e data; o sa
 ### D-48 — Página da conta e rotas com parâmetro
 
 Cada conta tem a página `/contas/[id]` com saldo atual, saldo inicial, ações (editar, arquivar ou reativar, excluir) e o extrato do mês, que reaproveita a lista de Movimentações. Id inválido ou de outra pessoa mostra "Página não encontrada" (o RLS não devolve a linha). Por ser a primeira rota com parâmetro dinâmico, as leituras do endereço no layout (`usePathname` no destaque da navegação e no fechamento da folha) foram movidas para componentes pequenos dentro de `Suspense`, como pede o Next.js 16 com Cache Components; o restante do layout continua pré-renderizado.
+
+## Decisões da Fase 8 (15/12/2026)
+
+### T3 — Arquivo de extrato até 4 MB, envio direto (aprovada em 15/12/2026)
+
+Opção escolhida: "Até 4 MB, envio direto". O arquivo vai por Server Action, com `experimental.serverActions.bodySizeLimit` em 4,4 MB (folga para o envio multipart), abaixo dos 4,5 MB que as funções da Vercel aceitam no padrão. O limite maior de 20 MiB da Vercel está em beta e exige funções com 4 GB de memória ([anúncio de 20/11/2026](https://vercel.com/changelog/vercel-functions-now-support-request-bodies-up-to-20mib)). Medido: um OFX com 5.000 movimentações (o máximo por importação) tem cerca de 570 KB.
+
+### D-49 — Prévia sem gravar; confirmação tudo ou nada
+
+A Server Action de prévia lê o arquivo (UTF-8 ou Windows-1252), interpreta e compara com a conta, sem gravar nada. A confirmação valida tudo de novo com Zod e chama `confirm_import()`, que grava o lote e as linhas numa única transação. Se qualquer linha falhar (FITID repetido, categoria do tipo errado, conta arquivada ou de outra pessoa), nada é gravado e a tela explica o motivo. O arquivo não é guardado: só nome, hash SHA-256 e resumo.
+
+### D-50 — Como as linhas entram
+
+Valor positivo vira receita; negativo, despesa. As linhas entram pagas, na data do extrato. Transferências entre as próprias contas não são reconhecidas automaticamente: se o extrato de cada conta for importado, cada lado entra como despesa ou receita. A prévia avisa ("parecida com...") quando a conta já tem uma movimentação de mesmo valor em até 2 dias, inclusive uma transferência registrada à mão, e o usuário pode desmarcar a linha.
+
+### D-51 — Categoria na prévia
+
+A categoria é sugerida pelo histórico do próprio usuário (mesma descrição, ou mesmas três primeiras palavras, do mesmo tipo). Sem histórico, a linha fica "Sem categoria", como no planejamento, e a confirmação pede a escolha. Um botão preenche as sem categoria com "Outros" ou "Outras receitas" de uma vez.
+
+### D-52 — Desfazer mantém as linhas alteradas ligadas ao lote
+
+`undo_import()` remove as linhas do lote que o usuário não alterou e mantém as alteradas. O gatilho `mark_import_user_modified` marca a alteração no banco, não só no app. Diferente do texto do planejamento, que falava em desligar as mantidas do lote, elas continuam ligadas a ele: é isso que permite a opção "remover também as mantidas", com nova confirmação (`remove_kept_import_rows()`). O lote nunca é apagado; fica marcado como desfeito, com as contagens.
+
+### D-53 — Leitura de CSV e mapeamento lembrado
+
+O CSV é lido com Papa Parse 5.7.2, previsto no planejamento e agora instalado. O sistema sugere as colunas pelo cabeçalho ou pelo conteúdo, e o usuário confirma data, descrição e valor (uma coluna ou crédito e débito). O mapeamento confirmado fica em `profiles.preferences.csvMappings`, por conta, e é sugerido no próximo arquivo dela. Linhas sem data válida e linhas de saldo são ignoradas, com aviso na prévia. O OFX é lido por um parser próprio, coberto por testes com arquivos fictícios no formato dos bancos brasileiros.

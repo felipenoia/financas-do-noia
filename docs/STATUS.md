@@ -1,24 +1,24 @@
 # Status do projeto — Finanças do Noia
 
-Última atualização: 15/12/2026 (entrega da Fase 4).
+Última atualização: 15/12/2026 (Fase 4 aprovada).
 
 ## Fases
 
-| Fase | Nome                                  | Status                         |
-| ---- | ------------------------------------- | ------------------------------ |
-| 1    | Planejamento e arquitetura            | Concluída e aprovada           |
-| 2    | Configuração do projeto               | Concluída e aprovada           |
-| 3    | Identidade visual e layout responsivo | Concluída e aprovada           |
-| 4    | Banco de dados e autenticação         | Entregue, aguardando aprovação |
-| 5    | Dashboard                             | Não iniciada                   |
-| 6    | Receitas e despesas                   | Não iniciada                   |
-| 7    | Contas bancárias                      | Não iniciada                   |
-| 8    | Importação OFX e CSV                  | Não iniciada                   |
-| 9    | Relatórios e gráficos                 | Não iniciada                   |
-| 10   | Cartões de crédito                    | Não iniciada                   |
-| 11   | Metas financeiras                     | Não iniciada                   |
-| 12   | Testes de segurança e funcionamento   | Não iniciada                   |
-| 13   | Publicação e configuração de produção | Não iniciada                   |
+| Fase | Nome                                  | Status               |
+| ---- | ------------------------------------- | -------------------- |
+| 1    | Planejamento e arquitetura            | Concluída e aprovada |
+| 2    | Configuração do projeto               | Concluída e aprovada |
+| 3    | Identidade visual e layout responsivo | Concluída e aprovada |
+| 4    | Banco de dados e autenticação         | Concluída e aprovada |
+| 5    | Dashboard                             | Não iniciada         |
+| 6    | Receitas e despesas                   | Não iniciada         |
+| 7    | Contas bancárias                      | Não iniciada         |
+| 8    | Importação OFX e CSV                  | Não iniciada         |
+| 9    | Relatórios e gráficos                 | Não iniciada         |
+| 10   | Cartões de crédito                    | Não iniciada         |
+| 11   | Metas financeiras                     | Não iniciada         |
+| 12   | Testes de segurança e funcionamento   | Não iniciada         |
+| 13   | Publicação e configuração de produção | Não iniciada         |
 
 ## Fase 4 — itens
 
@@ -152,7 +152,7 @@ Supabase local: PostgreSQL 17.12.
 
 ## Pendências que dependem de você
 
-1. No projeto Supabase de desenvolvimento, ajustar a validade do token para 600 segundos (D-24/D-26).
+1. **Lembrete (adiado para a Fase 13, a pedido do usuário):** no projeto Supabase, ajustar o "Access token expiry time" para 600 segundos (D-24/D-26). Até lá, o logout continua valendo de imediato nas páginas (o proxy usa `getUser`), mas um token copiado vale por até 1 hora nas chamadas diretas ao banco.
 2. Antes de usar o app com o Supabase na nuvem (o mais tardar na Fase 13): aplicar as migrations e as configurações de Auth (confirmação de e-mail, senha mínima de 8, senha atual na troca, modelos de e-mail, URLs de redirecionamento). Os passos serão entregues no momento de conectar.
 
 ## Pendências técnicas registradas

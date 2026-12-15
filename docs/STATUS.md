@@ -22,16 +22,17 @@
 
 ## Fase 13 — itens
 
-| Item                                                                                           | Status                       |
-| ---------------------------------------------------------------------------------------------- | ---------------------------- |
-| Definir o projeto Supabase de produção (P9: o projeto atual)                                   | Concluído                    |
-| Definir o endereço do app (P10: endereço gratuito .vercel.app)                                 | Concluído                    |
-| Definir o envio de e-mails do Auth (P11: padrão do Supabase durante a validação)               | Concluído                    |
-| Aplicar as migrations e publicar a Edge Function `delete-account` (Verify JWT ligado)          | Em andamento (workflow D-73) |
-| Configurar o Auth na nuvem: URLs, token de 600 s, senha mínima, confirmação, modelos de e-mail | Pendente                     |
-| Revogar a chave legada HS256                                                                   | Pendente                     |
-| Publicar na Vercel com as variáveis de ambiente (sem `NEXT_PUBLIC_`)                           | Pendente                     |
-| Verificação em produção: cadastro, login, isolamento entre usuários, cabeçalhos e exclusão     | Pendente                     |
+| Item                                                                                           | Status                                          |
+| ---------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Definir o projeto Supabase de produção (P9: o projeto atual)                                   | Concluído                                       |
+| Definir o endereço do app (P10: endereço gratuito .vercel.app)                                 | Concluído                                       |
+| Definir o envio de e-mails do Auth (P11: padrão do Supabase durante a validação)               | Concluído                                       |
+| Aplicar as migrations e publicar a Edge Function `delete-account` (Verify JWT ligado)          | Concluído (workflow D-73)                       |
+| Aceitar o link do modelo de e-mail padrão do Supabase (D-74)                                   | Em andamento                                    |
+| Configurar o Auth na nuvem: URLs, token de 600 s, senha mínima, confirmação, modelos de e-mail | Pendente                                        |
+| Revogar a chave legada HS256                                                                   | Pendente                                        |
+| Publicar na Vercel com as variáveis de ambiente (sem `NEXT_PUBLIC_`)                           | Concluído (https://financas-do-noia.vercel.app) |
+| Verificação em produção: cadastro, login, isolamento entre usuários, cabeçalhos e exclusão     | Pendente                                        |
 
 Observação (pesquisa de 15/12/2026): o servidor de e-mail padrão do Supabase só entrega para membros da equipe do projeto, com limite de 2 mensagens por hora, e não é indicado para produção ([documentação](https://supabase.com/docs/guides/auth/auth-smtp)). Para que qualquer pessoa consiga confirmar o cadastro e recuperar a senha, a produção precisa de um provedor de SMTP próprio.
 

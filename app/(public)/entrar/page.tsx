@@ -5,6 +5,7 @@ import { FormMessage } from "@/components/shared/form-message";
 import { AuthHeading } from "@/components/shared/auth-heading";
 import { signInAction } from "@/features/auth/actions";
 import { ActionForm } from "@/components/shared/action-form";
+import { CONFIRM_NOTICE } from "@/lib/auth/routes";
 
 export const metadata: Metadata = { title: "Entrar" };
 
@@ -30,7 +31,9 @@ export default function SignInPage({ searchParams }: PageProps<"/entrar">) {
 async function SignInForm({ searchParams }: Pick<PageProps<"/entrar">, "searchParams">) {
   const params = await searchParams;
   const next = typeof params.next === "string" ? params.next : "";
-  const invalidLink = params.erro === "link-invalido";
+  const invalidLink = params.erro === CONFIRM_NOTICE.invalidLink;
+  const recoveryOtherBrowser = params.erro === CONFIRM_NOTICE.recoveryOtherBrowser;
+  const emailConfirmed = params.aviso === CONFIRM_NOTICE.emailConfirmed;
 
   return (
     <div className="flex flex-col gap-4">
@@ -38,6 +41,15 @@ async function SignInForm({ searchParams }: Pick<PageProps<"/entrar">, "searchPa
         <FormMessage tone="error">
           Este link é inválido ou já expirou. Entre com sua senha ou peça um novo link.
         </FormMessage>
+      ) : null}
+      {recoveryOtherBrowser ? (
+        <FormMessage tone="error">
+          Não foi possível usar este link de nova senha. Abra-o no mesmo navegador em que fez o
+          pedido, ou peça um novo link.
+        </FormMessage>
+      ) : null}
+      {emailConfirmed ? (
+        <FormMessage tone="success">Seu e-mail foi confirmado. Entre com sua senha.</FormMessage>
       ) : null}
       <ActionForm
         action={signInAction}

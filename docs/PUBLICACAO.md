@@ -30,3 +30,16 @@ Nunca cole esses valores no chat, em arquivos do repositório ou em issues.
 O workflow nunca envia dados de exemplo (seed) e não altera as configurações de Auth do projeto; essas ficam no painel (passo 3).
 
 Para versões futuras, basta repetir o passo 2 depois do merge: só as migrations novas são aplicadas.
+
+## 3. Auth no painel do Supabase (uma vez)
+
+Menu **Authentication**:
+
+- **URL Configuration:** Site URL `https://financas-do-noia.vercel.app`; em Redirect URLs, `https://financas-do-noia.vercel.app/auth/confirm`.
+- **Sign In / Providers → Email:** Confirm email e Secure email change ligados; senha mínima 8; cadastro de novos usuários ligado; login anônimo desligado.
+- **Sessions:** Access token expiry time `600`.
+- **Emails → Templates:** sem SMTP próprio, o painel não permite editar; o app aceita o link padrão (D-74). Quando o SMTP próprio for configurado (P11), aplicar os modelos de `supabase/templates/` com os assuntos de `supabase/config.jsonc`.
+
+## 4. Vercel
+
+Projeto `financas-do-noia` importado do GitHub, com as variáveis `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` e `SITE_URL` só no ambiente Production. Cada merge na `main` publica uma nova versão automaticamente. A chave secreta e a senha do banco nunca vão para a Vercel.

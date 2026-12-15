@@ -2,7 +2,13 @@
 
 import { redirect } from "next/navigation";
 import { getEnv } from "@/lib/env";
-import { HOME_PATH, LOGIN_PATH, safeNextPath } from "@/lib/auth/routes";
+import {
+  CONFIRM_PATHS,
+  HOME_PATH,
+  LOGIN_PATH,
+  safeNextPath,
+  type ConfirmFlow,
+} from "@/lib/auth/routes";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { authErrorMessage } from "./errors";
 import { textField, validationError, type FormState } from "@/lib/forms/form-state";
@@ -16,8 +22,8 @@ import {
 // Server Actions de autenticação (seção 5). Toda entrada é validada aqui no
 // servidor com Zod; o navegador nunca fala com o Supabase.
 
-function confirmUrl(): string {
-  return new URL("/auth/confirm", getEnv().SITE_URL).toString();
+function confirmUrl(flow: ConfirmFlow): string {
+  return new URL(CONFIRM_PATHS[flow], getEnv().SITE_URL).toString();
 }
 
 export async function signInAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -44,7 +50,7 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
   const { error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
-    options: { emailRedirectTo: confirmUrl(), data: { full_name: parsed.data.fullName } },
+    options: { emailRedirectTo: confirmUrl("signup"), data: { full_name: parsed.data.fullName } },
   });
   if (error) return { status: "error", message: authErrorMessage(error), values };
 
@@ -66,7 +72,7 @@ export async function requestPasswordResetAction(
 
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: confirmUrl(),
+    redirectTo: confirmUrl("recovery"),
   });
   if (error?.code === "over_email_send_rate_limit" || error?.code === "over_request_rate_limit") {
     return { status: "error", message: authErrorMessage(error), values };

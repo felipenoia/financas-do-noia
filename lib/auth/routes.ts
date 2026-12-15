@@ -12,6 +12,21 @@ const openPaths = [ACCOUNT_DELETED_PATH] as const;
 
 export const LOGIN_PATH = "/entrar";
 export const HOME_PATH = "/painel";
+export const RESET_PASSWORD_PATH = "/redefinir-senha";
+
+/** Destino dos links enviados por e-mail, por tipo de pedido (D-74). */
+export type ConfirmFlow = "signup" | "recovery";
+export const CONFIRM_PATHS: Record<ConfirmFlow, string> = {
+  signup: "/auth/confirm",
+  recovery: "/auth/confirm/recuperacao",
+};
+
+/** Avisos que a confirmação por e-mail passa para a tela de login. */
+export const CONFIRM_NOTICE = {
+  invalidLink: "link-invalido",
+  recoveryOtherBrowser: "link-outro-navegador",
+  emailConfirmed: "email-confirmado",
+} as const;
 
 export function isGuestOnlyPath(pathname: string): boolean {
   return guestOnlyPaths.some((p) => pathname === p);

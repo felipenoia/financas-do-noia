@@ -9,7 +9,7 @@ export const flowTypes = ["expense", "income"] as const;
 export type FlowType = (typeof flowTypes)[number];
 
 // Datas chegam em DD/MM/AAAA (D-44) e saem como AAAA-MM-DD para o banco.
-const isoDate = (message: string) =>
+export const isoDate = (message: string) =>
   z.string().transform((value, ctx) => {
     const iso = toIsoDate(value);
     if (iso === null) {
@@ -30,7 +30,7 @@ const optionalIsoDate = (message: string) =>
     return iso;
   });
 
-const amount = z
+export const amount = z
   .string()
   .transform((value, ctx) => {
     const cents = parseAmountToCents(value);

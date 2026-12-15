@@ -43,6 +43,8 @@ export type BillItem = {
   dueOn: string;
   overdue: boolean;
   categoryName: string | null;
+  /** Fatura de cartão: link para a fatura no cartão. */
+  href: string | null;
 };
 
 export type BillsOverview = {
@@ -97,29 +99,45 @@ export async function getDashboardData(month: MonthKey): Promise<DashboardData> 
       .or(`due_on.lt.${endExclusive},and(due_on.is.null,occurred_on.lt.${endExclusive})`)
       .limit(PENDING_FETCH_LIMIT);
 
-  const [balances, summary, categories, recent, payables, receivables] = await Promise.all([
-    supabase.from("account_balances").select("balance_cents").is("archived_at", null),
-    supabase
-      .from("monthly_summary")
-      .select("month, type, status, category_id, total_cents")
-      .gte("month", summaryStart)
-      .lt("month", endExclusive),
-    supabase.from("categories").select("id, name, color"),
-    supabase
-      .from("transactions")
-      .select(
-        "id, type, description, amount_cents, occurred_on, status, category:categories(name, color), account:accounts!transactions_account_id_user_id_fkey(name), destination:accounts!transactions_destination_account_id_user_id_fkey(name)",
-      )
-      .gte("occurred_on", start)
-      .lt("occurred_on", endExclusive)
-      .order("occurred_on", { ascending: false })
-      .order("created_at", { ascending: false })
-      .limit(LIST_LIMIT),
-    pendingQuery("expense"),
-    pendingQuery("income"),
-  ]);
+  const [balances, summary, categories, recent, payables, receivables, invoices, cards] =
+    await Promise.all([
+      supabase.from("account_balances").select("balance_cents").is("archived_at", null),
+      supabase
+        .from("monthly_summary")
+        .select("month, type, status, category_id, total_cents")
+        .gte("month", summaryStart)
+        .lt("month", endExclusive),
+      supabase.from("categories").select("id, name, color"),
+      supabase
+        .from("transactions")
+        .select(
+          "id, type, description, amount_cents, occurred_on, status, category:categories(name, color), account:accounts!transactions_account_id_user_id_fkey(name), destination:accounts!transactions_destination_account_id_user_id_fkey(name)",
+        )
+        .gte("occurred_on", start)
+        .lt("occurred_on", endExclusive)
+        .order("occurred_on", { ascending: false })
+        .order("created_at", { ascending: false })
+        .limit(LIST_LIMIT),
+      pendingQuery("expense"),
+      pendingQuery("income"),
+      // Faturas já fechadas: a mais recente de cada cartão traz o saldo levado (F1).
+      supabase
+        .from("invoice_totals")
+        .select("invoice_id, card_id, reference_month, due_date, open_cents")
+        .lte("closing_date", today),
+      supabase.from("cards").select("id, name"),
+    ]);
 
-  for (const result of [balances, summary, categories, recent, payables, receivables]) {
+  for (const result of [
+    balances,
+    summary,
+    categories,
+    recent,
+    payables,
+    receivables,
+    invoices,
+    cards,
+  ]) {
     if (result.error) throw new Error(LOAD_ERROR);
   }
 
@@ -146,8 +164,14 @@ export async function getDashboardData(month: MonthKey): Promise<DashboardData> 
       accountName: row.account?.name ?? "",
       destinationAccountName: row.destination?.name ?? null,
     })),
-    payables: toBills(payables.data ?? [], today),
-    receivables: toBills(receivables.data ?? [], today),
+    payables: toBills(
+      [
+        ...(payables.data ?? []).map(pendingToBill),
+        ...invoiceBills(invoices.data ?? [], cards.data ?? [], endExclusive),
+      ],
+      today,
+    ),
+    receivables: toBills((receivables.data ?? []).map(pendingToBill), today),
     today,
   };
 }
@@ -161,19 +185,70 @@ type PendingRow = {
   category: { name: string } | null;
 };
 
-function toBills(rows: readonly PendingRow[], today: string): BillsOverview {
-  const items = rows
-    .map((row) => {
-      const dueOn = row.due_on ?? row.occurred_on;
-      return {
-        id: row.id,
-        description: row.description,
-        amountCents: row.amount_cents,
-        dueOn,
-        overdue: dueOn < today,
-        categoryName: row.category?.name ?? null,
-      };
-    })
+type BillInput = Omit<BillItem, "overdue">;
+
+function pendingToBill(row: PendingRow): BillInput {
+  return {
+    id: row.id,
+    description: row.description,
+    amountCents: row.amount_cents,
+    dueOn: row.due_on ?? row.occurred_on,
+    categoryName: row.category?.name ?? null,
+    href: null,
+  };
+}
+
+type InvoiceRow = {
+  invoice_id: string | null;
+  card_id: string | null;
+  reference_month: string | null;
+  due_date: string | null;
+  open_cents: number | null;
+};
+
+/**
+ * Faturas a pagar (F1): para cada cartão, só a fatura fechada mais recente,
+ * porque o valor em aberto dela já inclui o saldo das anteriores. Entra se
+ * ainda houver valor em aberto e vencer até o fim do mês escolhido.
+ */
+function invoiceBills(
+  rows: readonly InvoiceRow[],
+  cards: readonly { id: string; name: string }[],
+  endExclusive: string,
+): BillInput[] {
+  const latest = new Map<string, InvoiceRow>();
+  for (const row of rows) {
+    if (!row.card_id || !row.reference_month) continue;
+    const current = latest.get(row.card_id);
+    if (!current?.reference_month || current.reference_month < row.reference_month) {
+      latest.set(row.card_id, row);
+    }
+  }
+  const names = new Map(cards.map((card) => [card.id, card.name]));
+  return [...latest.values()].flatMap((row) =>
+    row.invoice_id &&
+    row.card_id &&
+    row.reference_month &&
+    row.due_date &&
+    (row.open_cents ?? 0) > 0 &&
+    row.due_date < endExclusive
+      ? [
+          {
+            id: row.invoice_id,
+            description: `Fatura ${names.get(row.card_id) ?? "do cartão"}`,
+            amountCents: row.open_cents ?? 0,
+            dueOn: row.due_date,
+            categoryName: null,
+            href: `/cartoes/${row.card_id}?fatura=${row.reference_month.slice(0, 7)}`,
+          },
+        ]
+      : [],
+  );
+}
+
+function toBills(inputs: readonly BillInput[], today: string): BillsOverview {
+  const items = inputs
+    .map((input) => ({ ...input, overdue: input.dueOn < today }))
     .sort((a, b) => a.dueOn.localeCompare(b.dueOn) || a.description.localeCompare(b.description));
 
   return {

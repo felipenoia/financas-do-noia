@@ -1,5 +1,5 @@
 import "server-only";
-import { monthRange, type MonthKey } from "@/lib/dates";
+import { monthKeyOf, monthRange, type MonthKey } from "@/lib/dates";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { FlowType } from "./schemas";
 
@@ -96,7 +96,18 @@ export type TransferListItem = ListItemBase & {
   destinationAccountName: string;
 };
 
-export type TransactionListItem = FlowListItem | TransferListItem;
+/**
+ * Pagamento de fatura de cartão (R2): sai da conta, mas não é despesa. Na lista
+ * ele só aparece; a edição fica na fatura do cartão.
+ */
+export type InvoicePaymentListItem = ListItemBase & {
+  type: "invoice_payment";
+  cardId: string;
+  cardName: string;
+  invoiceMonth: MonthKey;
+};
+
+export type TransactionListItem = FlowListItem | TransferListItem | InvoicePaymentListItem;
 
 export type TransactionList = {
   items: TransactionListItem[];
@@ -123,9 +134,12 @@ export async function listTransactions(filters: TransactionFilters): Promise<Tra
   let query = supabase
     .from("transactions")
     .select(
-      "id, type, description, amount_cents, occurred_on, due_on, paid_on, status, notes, category_id, account_id, destination_account_id, category:categories(name, color), account:accounts!transactions_account_id_user_id_fkey(name), destination:accounts!transactions_destination_account_id_user_id_fkey(name)",
+      "id, type, description, amount_cents, occurred_on, due_on, paid_on, status, notes, category_id, account_id, destination_account_id, category:categories(name, color), account:accounts!transactions_account_id_user_id_fkey(name), destination:accounts!transactions_destination_account_id_user_id_fkey(name), invoice:card_invoices!transactions_card_invoice_id_user_id_fkey(reference_month, card:cards!card_invoices_card_id_user_id_fkey(id, name))",
     )
-    .in("type", filters.type ? [filters.type] : ["income", "expense", "transfer"])
+    .in(
+      "type",
+      filters.type ? [filters.type] : ["income", "expense", "transfer", "invoice_payment"],
+    )
     .gte("occurred_on", start)
     .lt("occurred_on", endExclusive);
 
@@ -147,6 +161,25 @@ export async function listTransactions(filters: TransactionFilters): Promise<Tra
 
   const rows = data.slice(0, LIST_FETCH_LIMIT);
   const items = rows.flatMap((row): TransactionListItem[] => {
+    if (row.type === "invoice_payment") {
+      const card = row.invoice?.card;
+      if (!row.invoice || !card) return [];
+      return [
+        {
+          id: row.id,
+          type: "invoice_payment",
+          description: row.description,
+          amountCents: row.amount_cents,
+          occurredOn: row.occurred_on,
+          notes: row.notes,
+          accountId: row.account_id,
+          accountName: row.account?.name ?? "",
+          cardId: card.id,
+          cardName: card.name,
+          invoiceMonth: monthKeyOf(row.invoice.reference_month),
+        },
+      ];
+    }
     if (row.type === "transfer") {
       if (!row.destination_account_id) return [];
       return [
@@ -195,8 +228,9 @@ export async function listTransactions(filters: TransactionFilters): Promise<Tra
     expenseCents: items
       .filter((item) => item.type === "expense")
       .reduce((sum, item) => sum + item.amountCents, 0),
-    pendingCount: items.filter((item) => item.type !== "transfer" && item.status === "pending")
-      .length,
+    pendingCount: items.filter(
+      (item) => (item.type === "income" || item.type === "expense") && item.status === "pending",
+    ).length,
     truncated: data.length > LIST_FETCH_LIMIT,
   };
 }

@@ -60,3 +60,54 @@ export type ConfirmImportInput = z.input<typeof confirmImportSchema>;
 
 /** Preferências gravadas no perfil: mapeamento de CSV por conta. */
 export const csvPreferencesSchema = z.record(z.string(), csvMappingSchema);
+
+const cardImportRowSchema = z
+  .object({
+    action: z.enum(["purchase", "refund"]),
+    /** Valor positivo (na parcela, o valor dela). */
+    amountCents: z
+      .number()
+      .int()
+      .refine((value) => value > 0 && value <= MAX_AMOUNT_CENTS, "Valor inválido."),
+    date: z.string().refine(isIsoDate, "Data inválida."),
+    description: z
+      .string()
+      .trim()
+      .min(1, "Informe a descrição.")
+      .max(MAX_DESCRIPTION_LENGTH, `Use até ${MAX_DESCRIPTION_LENGTH} caracteres.`),
+    /** Vazio só na parcela de compra que já existe: ela usa a categoria da compra. */
+    categoryId: z.uuid({ message: "Escolha a categoria." }).nullable(),
+    externalId: z.string().min(1).max(255).nullable(),
+    installmentNumber: z.number().int().min(1).max(48).nullable(),
+    installmentCount: z.number().int().min(2).max(48).nullable(),
+    purchaseId: z.uuid().nullable(),
+  })
+  .refine(
+    (row) =>
+      (row.installmentNumber === null) === (row.installmentCount === null) &&
+      (row.installmentNumber === null ||
+        row.installmentCount === null ||
+        row.installmentNumber <= row.installmentCount) &&
+      (row.action === "purchase" || (row.installmentNumber === null && row.purchaseId === null)),
+    { message: "Parcela inválida." },
+  )
+  .refine((row) => row.purchaseId !== null || row.categoryId !== null, {
+    message: "Escolha a categoria.",
+    path: ["categoryId"],
+  });
+
+/** Confirmação da importação de extrato de cartão (Fase 10). */
+export const confirmCardImportSchema = z
+  .object({
+    cardId: z.uuid(),
+    invoiceMonth: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+    fileName: z.string().trim().min(1).max(255),
+    fileType: z.enum(["ofx", "csv"]),
+    fileSha256: z.string().regex(/^[0-9a-f]{64}$/),
+    rowsTotal: z.number().int().min(1).max(100_000),
+    mapping: csvMappingSchema.nullable(),
+    rows: z.array(cardImportRowSchema).min(1).max(MAX_IMPORT_ROWS),
+  })
+  .refine((data) => data.rowsTotal >= data.rows.length, { message: "Total de linhas inválido." });
+
+export type ConfirmCardImportInput = z.input<typeof confirmCardImportSchema>;

@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeftRight, CheckCheck, Trash2 } from "lucide-react";
+import { ArrowLeftRight, CheckCheck, CreditCard, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useState, useTransition, type ReactNode } from "react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { FormMessage } from "@/components/shared/form-message";
@@ -15,7 +16,12 @@ import {
 } from "@/components/ui/sheet";
 import { formatDate } from "@/lib/dates";
 import { deleteTransactionAction, markAsPaidAction } from "../actions";
-import type { FlowListItem, TransactionFormOptions, TransactionListItem } from "../queries";
+import type {
+  FlowListItem,
+  TransactionFormOptions,
+  TransactionListItem,
+  TransferListItem,
+} from "../queries";
 import { EntryForm } from "./entry-form";
 
 type TransactionListProps = {
@@ -31,9 +37,17 @@ type TransactionListProps = {
   accountId?: string;
 };
 
+/** Itens que a lista edita: receitas, despesas e transferências. */
+type EditableItem = FlowListItem | TransferListItem;
+
+function isFlow(item: TransactionListItem): item is FlowListItem {
+  return item.type === "income" || item.type === "expense";
+}
+
 /** Linha de apoio: categoria e conta, ou de onde para onde foi a transferência. */
 function subtitle(item: TransactionListItem, accountId: string | undefined): string {
-  if (item.type !== "transfer") return `${item.categoryName} · ${item.accountName}`;
+  if (isFlow(item)) return `${item.categoryName} · ${item.accountName}`;
+  if (item.type === "invoice_payment") return `Fatura ${item.cardName} · ${item.accountName}`;
   if (accountId === item.accountId) return `Transferência para ${item.destinationAccountName}`;
   if (accountId === item.destinationAccountId) return `Transferência de ${item.accountName}`;
   return `Transferência · ${item.accountName} → ${item.destinationAccountName}`;
@@ -44,6 +58,7 @@ function amountProps(
   item: TransactionListItem,
   accountId: string | undefined,
 ): { cents: number; tone: "income" | "expense" | "neutral" } {
+  if (item.type === "invoice_payment") return { cents: -item.amountCents, tone: "expense" };
   if (item.type !== "transfer") {
     return item.type === "income"
       ? { cents: item.amountCents, tone: "income" }
@@ -62,9 +77,34 @@ function dayHeading(isoDate: string, today: string): string {
   return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)}, ${formatDate(isoDate)}`;
 }
 
+const rowClass =
+  "flex w-full items-center gap-3 px-4 py-3 text-left transition-colors outline-none hover:bg-secondary/60 focus-visible:bg-secondary/60";
+
+/** Descrição, linha de apoio e valor de uma linha da lista. */
+function RowText({ item, accountId }: { item: TransactionListItem; accountId?: string }) {
+  return (
+    <>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium">{item.description}</span>
+        <span className="block truncate text-xs text-muted-foreground">
+          {subtitle(item, accountId)}
+        </span>
+      </span>
+      <span className="flex shrink-0 flex-col items-end">
+        <MoneyText {...amountProps(item, accountId)} className="text-sm" />
+        {isFlow(item) && item.status === "pending" ? (
+          <span className="text-xs text-muted-foreground">
+            {item.dueOn ? `Pendente · vence ${formatDate(item.dueOn)}` : "Pendente"}
+          </span>
+        ) : null}
+      </span>
+    </>
+  );
+}
+
 /** Lista agrupada por dia; tocar numa linha abre a edição (seção 8). */
 export function TransactionList({ items, options, today, empty, accountId }: TransactionListProps) {
-  const [editing, setEditing] = useState<TransactionListItem | null>(null);
+  const [editing, setEditing] = useState<EditableItem | null>(null);
   const [feedback, setFeedback] = useState<{ tone: "success" | "error"; text: string } | null>(
     null,
   );
@@ -89,7 +129,7 @@ export function TransactionList({ items, options, today, empty, accountId }: Tra
     });
   }
 
-  async function remove(item: TransactionListItem) {
+  async function remove(item: EditableItem) {
     const result = await deleteTransactionAction(item.id);
     setFeedback({ tone: result.ok ? "success" : "error", text: result.message });
     if (result.ok) closeEditor();
@@ -111,42 +151,43 @@ export function TransactionList({ items, options, today, empty, accountId }: Tra
             <ul className="overflow-hidden rounded-2xl border bg-card">
               {dayItems.map((item) => (
                 <li key={item.id} className="border-b last:border-b-0">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setFeedback(null);
-                      setEditing(item);
-                    }}
-                    className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors outline-none hover:bg-secondary/60 focus-visible:bg-secondary/60"
-                    aria-label={`Editar ${item.description}`}
-                  >
-                    {item.type === "transfer" ? (
-                      <ArrowLeftRight
+                  {item.type === "invoice_payment" ? (
+                    <Link
+                      href={`/cartoes/${item.cardId}?fatura=${item.invoiceMonth}`}
+                      className={rowClass}
+                      aria-label={`Ver fatura: ${item.description}`}
+                    >
+                      <CreditCard
                         className="size-3.5 shrink-0 text-muted-foreground"
                         aria-hidden="true"
                       />
-                    ) : (
-                      <span
-                        className="size-2.5 shrink-0 rounded-full"
-                        style={{ backgroundColor: item.categoryColor }}
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">{item.description}</span>
-                      <span className="block truncate text-xs text-muted-foreground">
-                        {subtitle(item, accountId)}
-                      </span>
-                    </span>
-                    <span className="flex shrink-0 flex-col items-end">
-                      <MoneyText {...amountProps(item, accountId)} className="text-sm" />
-                      {item.type !== "transfer" && item.status === "pending" ? (
-                        <span className="text-xs text-muted-foreground">
-                          {item.dueOn ? `Pendente · vence ${formatDate(item.dueOn)}` : "Pendente"}
-                        </span>
-                      ) : null}
-                    </span>
-                  </button>
+                      <RowText item={item} accountId={accountId} />
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFeedback(null);
+                        setEditing(item);
+                      }}
+                      className={rowClass}
+                      aria-label={`Editar ${item.description}`}
+                    >
+                      {item.type === "transfer" ? (
+                        <ArrowLeftRight
+                          className="size-3.5 shrink-0 text-muted-foreground"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <span
+                          className="size-2.5 shrink-0 rounded-full"
+                          style={{ backgroundColor: item.categoryColor }}
+                          aria-hidden="true"
+                        />
+                      )}
+                      <RowText item={item} accountId={accountId} />
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
@@ -166,7 +207,7 @@ export function TransactionList({ items, options, today, empty, accountId }: Tra
           </SheetHeader>
           {editing ? (
             <div className="flex flex-col gap-4 px-4 pb-6">
-              {editing.type !== "transfer" && editing.status === "pending" ? (
+              {isFlow(editing) && editing.status === "pending" ? (
                 <Button
                   variant="secondary"
                   size="lg"

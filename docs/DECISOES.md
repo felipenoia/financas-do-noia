@@ -301,3 +301,46 @@ Filtros e abas ficam na URL (`/relatorios?aba=comparar&ano=2026&mes=12&categoria
 ### D-57 — Gráficos
 
 Recharts, como definido. Receitas x despesas reaproveita o gráfico do painel (verde claro e #F18B8B, com legenda e tooltip). O saldo é uma linha só, sem legenda (o título nomeia a série), sem animação para nunca aparecer pela metade. Na comparação, o período escolhido usa o verde principal (#16A36A) e o comparado o cinza do texto secundário (#A7B4AB); o par foi validado no fundo dos cartões (separação 17,4 em visão normal e 10,8 com daltonismo, contraste acima de 3:1). Todo gráfico tem os mesmos valores em texto ou tabela ao lado, para leitores de tela e para quem não distingue cores.
+
+## Decisões da Fase 10 (15/12/2026)
+
+### P4 e P5 — aprovadas
+
+P4 ("Datas fixas, editáveis"): o dia que não existe no mês vira o último dia; o vencimento é o primeiro dia de vencimento depois do fechamento; sem ajuste para fim de semana ou feriado; o usuário corrige as datas da fatura ainda aberta ("Corrigir datas"). P5 ("Completar a mesma compra"): quando um extrato mais antigo traz parcelas anteriores às conhecidas (por exemplo 01/10 e 02/10 de uma compra criada a partir da 03/10), elas entram na mesma compra.
+
+### D-58 — Compra no dia do fechamento vai para a fatura seguinte
+
+Uma compra entra na primeira fatura cujo fechamento é depois da data da compra (`card_reference_month_for`). Comprar no dia do fechamento já cai na próxima, como na maioria dos bancos. O mês de referência da fatura é o mês do fechamento: a fatura que fecha em 10/12 é a "Fatura de dezembro".
+
+### D-59 — Despesa do cartão conta no mês da fatura, como paga
+
+Nos totais do painel e dos relatórios, cada lançamento do cartão conta no mês de referência da fatura (não na data da compra), com situação "paga", porque a despesa já aconteceu; o que ainda não foi pago aparece como fatura em "Contas a pagar". Estornos e ajustes a crédito reduzem a despesa da categoria. Pagamento de fatura nunca é despesa (R2): sai do saldo da conta e aparece em Movimentações com link para a fatura, fora dos totais de receitas e despesas.
+
+### D-60 — Exemplo de limite do planejamento (F1)
+
+Na tabela do exemplo de F1, o limite disponível em 05/02 aparece como R$ 4.400,00, mas a fórmula do próprio planejamento (limite − lançado + pago) dá R$ 4.600,00. Vale a fórmula; o teste pgTAP `10_cards` confere esse valor.
+
+### D-61 — Contas a pagar: uma linha por cartão
+
+No painel, cada cartão aparece no máximo uma vez em "Contas a pagar": a fatura fechada mais recente, se ainda houver valor em aberto e o vencimento for até o fim do mês escolhido. O valor em aberto dela já inclui o saldo levado das anteriores (F1), então somar faturas antigas contaria a mesma dívida duas vezes. A linha leva à fatura.
+
+### D-62 — Importação de fatura de cartão
+
+O mesmo assistente de `/importar` recebe extratos de conta ou de cartão ("Extrato de"); no cartão há também o botão "Importar fatura". Regras, na ordem de R3:
+
+- Todas as linhas do arquivo entram na fatura do extrato, sugerida pela data mais recente do arquivo e trocável na prévia. As parcelas seguintes de uma compra nova vão para as faturas dos meses seguintes.
+- O sinal das compras é descoberto pelo próprio arquivo: o sinal mais comum (sem contar pagamentos) é o das compras. OFX de cartão costuma trazer compras negativas; muitos CSVs, positivas.
+- FITID já gravado no cartão: linha desmarcada, e o banco pula a linha mesmo que ela seja marcada de novo.
+- Parcela "NN/MM" de compra conhecida (mesmo número de parcelas, valor com até 1 centavo de diferença, descrição parecida): se a parcela já existe, só é ligada ao extrato (ganha o FITID); se é anterior às conhecidas, completa a compra (P5), com as parcelas do meio nas faturas seguintes.
+- Parcela de compra que o app não conhece cria a compra com as parcelas daquela em diante. O total fica estimado (valor da parcela × parcelas) até a parcela 1 ser conhecida; aí passa a ser a soma real. Essa compra não muda de valor, parcelas ou data pela edição.
+- Compra à vista com mesmo valor de um lançamento do cartão até 2 dias antes ou depois, ou parcela com mesma quantidade e valor de uma compra de outra descrição: aviso de possível duplicata, para o usuário decidir.
+- Créditos viram estornos. Linhas de pagamento da fatura ("PAGAMENTO RECEBIDO") aparecem na prévia, sem poder ser marcadas: o pagamento é registrado na fatura, pela conta que pagou. Ligar essa linha a um pagamento já registrado, citado no planejamento, ficou para depois; hoje ela só é deixada de fora.
+- `confirm_card_import()` grava tudo numa transação, trava o cartão e repete as checagens de FITID e de parcela conhecida.
+
+### D-63 — Desfazer importação de cartão
+
+`undo_import()` passou a tratar lotes de cartão, por compra: as parcelas que o lote criou numa compra saem juntas, a menos que alguma tenha sido alterada pelo usuário ou ligada por outro extrato (nesse caso a compra inteira fica, e pode ser removida depois em "remover as mantidas"). Estornos não alterados saem. Parcelas que o lote apenas ligou são desligadas, não removidas. Linhas de fatura fechada não podem ser excluídas (R6), com uma única exceção no gatilho: as linhas do próprio lote que está sendo desfeito, marcado na transação por `undo_import`. O gatilho `mark_card_import_user_modified` marca as alterações do usuário no banco.
+
+### D-64 — Fatura ainda sem lançamentos
+
+A fatura de um mês sem nenhum lançamento não é gravada; a tela a calcula com as mesmas contas da view `invoice_totals` (saldo levado das anteriores, valor em aberto considerando todos os pagamentos do cartão). Por isso "Pagar fatura" e "Corrigir datas" só aparecem quando a fatura já existe no banco.

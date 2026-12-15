@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { MoneyText } from "@/components/shared/money-text";
 import { formatDate } from "@/lib/dates";
 import { cn } from "@/lib/utils";
@@ -35,7 +36,15 @@ export function BillsList({ title, emptyText, bills, tone }: BillsListProps) {
           {bills.items.map((bill) => (
             <li key={bill.id} className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium">{bill.description}</p>
+                <p className="truncate text-sm font-medium">
+                  {bill.href ? (
+                    <Link href={bill.href} className="hover:underline">
+                      {bill.description}
+                    </Link>
+                  ) : (
+                    bill.description
+                  )}
+                </p>
                 <p
                   className={cn(
                     "text-xs",

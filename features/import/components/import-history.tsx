@@ -53,6 +53,7 @@ export function ImportHistory({ batches }: { batches: ImportBatchItem[] }) {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{batch.fileName}</p>
                 <p className="text-xs text-muted-foreground">
+                  {batch.target === "card" ? "Cartão " : ""}
                   {batch.accountName} · {batch.fileType.toUpperCase()} · importado em{" "}
                   {formatDate(batch.importedOn)}
                   {batch.periodStart && batch.periodEnd
@@ -63,7 +64,11 @@ export function ImportHistory({ batches }: { batches: ImportBatchItem[] }) {
                   {batch.undoneOn
                     ? `Desfeita em ${formatDate(batch.undoneOn)}: ${batch.rowsRemovedOnUndo} removidas${
                         batch.rowsKeptOnUndo > 0
-                          ? `, ${batch.rowsKeptOnUndo} mantidas porque você as alterou`
+                          ? `, ${batch.rowsKeptOnUndo} mantidas porque ${
+                              batch.target === "card"
+                                ? "você as alterou ou outro extrato as usa"
+                                : "você as alterou"
+                            }`
                           : ""
                       }.`
                     : `${batch.rowsImported} importadas${

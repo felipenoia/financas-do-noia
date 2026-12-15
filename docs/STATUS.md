@@ -1,38 +1,69 @@
 # Status do projeto — Finanças do Noia
 
-Última atualização: 15/12/2026 (Fase 9 aprovada; Fase 10 em andamento).
+Última atualização: 15/12/2026 (Fase 10 concluída, aguardando aprovação).
 
 ## Fases
 
-| Fase | Nome                                  | Status               |
-| ---- | ------------------------------------- | -------------------- |
-| 1    | Planejamento e arquitetura            | Concluída e aprovada |
-| 2    | Configuração do projeto               | Concluída e aprovada |
-| 3    | Identidade visual e layout responsivo | Concluída e aprovada |
-| 4    | Banco de dados e autenticação         | Concluída e aprovada |
-| 5    | Dashboard                             | Concluída e aprovada |
-| 6    | Receitas e despesas                   | Concluída e aprovada |
-| 7    | Contas bancárias                      | Concluída e aprovada |
-| 8    | Importação OFX e CSV                  | Concluída e aprovada |
-| 9    | Relatórios e gráficos                 | Concluída e aprovada |
-| 10   | Cartões de crédito                    | Não iniciada         |
-| 11   | Metas financeiras                     | Não iniciada         |
-| 12   | Testes de segurança e funcionamento   | Não iniciada         |
-| 13   | Publicação e configuração de produção | Não iniciada         |
+| Fase | Nome                                  | Status                |
+| ---- | ------------------------------------- | --------------------- |
+| 1    | Planejamento e arquitetura            | Concluída e aprovada  |
+| 2    | Configuração do projeto               | Concluída e aprovada  |
+| 3    | Identidade visual e layout responsivo | Concluída e aprovada  |
+| 4    | Banco de dados e autenticação         | Concluída e aprovada  |
+| 5    | Dashboard                             | Concluída e aprovada  |
+| 6    | Receitas e despesas                   | Concluída e aprovada  |
+| 7    | Contas bancárias                      | Concluída e aprovada  |
+| 8    | Importação OFX e CSV                  | Concluída e aprovada  |
+| 9    | Relatórios e gráficos                 | Concluída e aprovada  |
+| 10   | Cartões de crédito                    | Concluída, em revisão |
+| 11   | Metas financeiras                     | Não iniciada          |
+| 12   | Testes de segurança e funcionamento   | Não iniciada          |
+| 13   | Publicação e configuração de produção | Não iniciada          |
+
+## Fase 10 — itens
+
+| Item                                                                            | Status    |
+| ------------------------------------------------------------------------------- | --------- |
+| Cadastro de cartões: limite, fechamento, vencimento, conta que paga; arquivar   | Concluído |
+| Compras à vista e parceladas (até 48x, centavos nas primeiras parcelas)         | Concluído |
+| Faturas por mês, com datas padrão e correção da fatura aberta (P4, D-58)        | Concluído |
+| Fatura fechada: valores travados no banco, correções por estorno ou ajuste (R6) | Concluído |
+| Estorno, tarifa, juros e ajustes                                                | Concluído |
+| Limite usado e disponível                                                       | Concluído |
+| Pagamento de fatura pela conta, sem contar a despesa duas vezes (R2, D-59)      | Concluído |
+| Pagamentos de fatura em Movimentações e no extrato da conta                     | Concluído |
+| Despesas do cartão no painel e nos relatórios (D-59)                            | Concluído |
+| Faturas em aberto em "Contas a pagar" (D-61)                                    | Concluído |
+| Importação de fatura OFX/CSV com prévia, duplicidades e parcelas (R3, P5, D-62) | Concluído |
+| Desfazer importação de fatura (D-63)                                            | Concluído |
+| Ligar a linha "PAGAMENTO RECEBIDO" a um pagamento já registrado                 | Depois    |
+| Antecipação de parcelas com desconto (fica para depois, como no planejamento)   | Depois    |
+
+### Validações da Fase 10 (15/12/2026)
+
+| Validação                         | Resultado                         |
+| --------------------------------- | --------------------------------- |
+| Tipos, lint, formatação           | OK, 0 erros e 0 avisos            |
+| Testes unitários (Vitest)         | OK, 160 de 160 (13 novos)         |
+| Testes do banco (pgTAP)           | OK, 197 de 197 (66 novos)         |
+| Testes ponta a ponta (Playwright) | OK, 84 de 84 (10 novos)           |
+| Teste do build com server-only    | OK, build bloqueado como esperado |
+| Build de produção                 | OK                                |
+| Dependências                      | 0 vulnerabilidades, nenhuma nova  |
 
 ## Fase 9 — itens
 
-| Item                                                                 | Status    |
-| -------------------------------------------------------------------- | --------- |
-| Filtros por mês, ano, categoria e conta, guardados na URL (D-56)     | Concluído |
-| Mensal: totais do período e receitas, despesas e resultado mês a mês | Concluído |
-| Por categoria: despesas ou receitas do período                       | Concluído |
-| Evolução: saldo no fim de cada mês, total ou por conta (D-54)        | Concluído |
-| Comparar períodos: totais e categorias, com diferença e variação     | Concluído |
-| Agregação no banco, totais iguais aos do painel (D-55)               | Concluído |
-| Gráficos com legenda, tooltip e valores em tabela (D-57)             | Concluído |
-| Estado vazio "Sem dados neste período"                               | Concluído |
-| Despesas de cartão nos relatórios                                    | Fase 10   |
+| Item                                                                 | Status                      |
+| -------------------------------------------------------------------- | --------------------------- |
+| Filtros por mês, ano, categoria e conta, guardados na URL (D-56)     | Concluído                   |
+| Mensal: totais do período e receitas, despesas e resultado mês a mês | Concluído                   |
+| Por categoria: despesas ou receitas do período                       | Concluído                   |
+| Evolução: saldo no fim de cada mês, total ou por conta (D-54)        | Concluído                   |
+| Comparar períodos: totais e categorias, com diferença e variação     | Concluído                   |
+| Agregação no banco, totais iguais aos do painel (D-55)               | Concluído                   |
+| Gráficos com legenda, tooltip e valores em tabela (D-57)             | Concluído                   |
+| Estado vazio "Sem dados neste período"                               | Concluído                   |
+| Despesas de cartão nos relatórios                                    | Concluído na Fase 10 (D-59) |
 
 ### Validações da Fase 9 (15/12/2026)
 
@@ -126,19 +157,19 @@ Ajuste pós-fase (PR 5, D-44): todos os campos de data usam DD/MM/AAAA com másc
 
 ## Fase 5 — itens
 
-| Item                                                            | Status         |
-| --------------------------------------------------------------- | -------------- |
-| P2 decidida                                                     | Concluído      |
-| Views `account_balances` e `monthly_summary` (security_invoker) | Concluído      |
-| Saldo atual, receitas, despesas e resultado do mês              | Concluído      |
-| Pendentes separados nos totais (P2)                             | Concluído      |
-| Comparação com o mês anterior                                   | Concluído      |
-| Gráfico de receitas x despesas (6 meses)                        | Concluído      |
-| Despesas por categoria                                          | Concluído      |
-| Últimas movimentações                                           | Concluído      |
-| Contas a pagar e a receber (com atrasadas)                      | Concluído      |
-| Seletor de período                                              | Concluído      |
-| Despesas de cartão no resumo                                    | Fase 10 (D-33) |
+| Item                                                            | Status                      |
+| --------------------------------------------------------------- | --------------------------- |
+| P2 decidida                                                     | Concluído                   |
+| Views `account_balances` e `monthly_summary` (security_invoker) | Concluído                   |
+| Saldo atual, receitas, despesas e resultado do mês              | Concluído                   |
+| Pendentes separados nos totais (P2)                             | Concluído                   |
+| Comparação com o mês anterior                                   | Concluído                   |
+| Gráfico de receitas x despesas (6 meses)                        | Concluído                   |
+| Despesas por categoria                                          | Concluído                   |
+| Últimas movimentações                                           | Concluído                   |
+| Contas a pagar e a receber (com atrasadas)                      | Concluído                   |
+| Seletor de período                                              | Concluído                   |
+| Despesas de cartão no resumo                                    | Concluído na Fase 10 (D-59) |
 
 ### Validações da Fase 5 (15/12/2026)
 
@@ -290,5 +321,5 @@ Supabase local: PostgreSQL 17.12.
 
 - Recomendado ativar Dependency graph e Dependabot alerts no repositório (gratuito, feito por você no GitHub).
 - Revogar a chave legada HS256 do projeto Supabase: nenhum código do app depende dela (fazer junto com a configuração da nuvem).
-- Decisão T1 e pendências P4, P5 e P7 seguem abertas (ver DECISOES.md e o planejamento); T2, T3, T4, P1, P2, P3, P6 e P8 já foram aprovadas.
+- Decisão T1 e pendência P7 seguem abertas (ver DECISOES.md e o planejamento); T2, T3, T4, P1 a P6 e P8 já foram aprovadas.
 - Na publicação (Fase 13): manter o limite de 4 MB por arquivo de extrato (T3), que cabe no padrão da Vercel sem configuração extra.

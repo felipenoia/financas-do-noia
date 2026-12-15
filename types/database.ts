@@ -100,6 +100,13 @@ export type Database = {
             foreignKeyName: "card_invoices_card_id_user_id_fkey";
             columns: ["card_id", "user_id"];
             isOneToOne: false;
+            referencedRelation: "card_limits";
+            referencedColumns: ["card_id", "user_id"];
+          },
+          {
+            foreignKeyName: "card_invoices_card_id_user_id_fkey";
+            columns: ["card_id", "user_id"];
+            isOneToOne: false;
             referencedRelation: "cards";
             referencedColumns: ["id", "user_id"];
           },
@@ -160,6 +167,13 @@ export type Database = {
             foreignKeyName: "card_purchases_card_id_user_id_fkey";
             columns: ["card_id", "user_id"];
             isOneToOne: false;
+            referencedRelation: "card_limits";
+            referencedColumns: ["card_id", "user_id"];
+          },
+          {
+            foreignKeyName: "card_purchases_card_id_user_id_fkey";
+            columns: ["card_id", "user_id"];
+            isOneToOne: false;
             referencedRelation: "cards";
             referencedColumns: ["id", "user_id"];
           },
@@ -194,6 +208,7 @@ export type Database = {
           installment_number: number | null;
           invoice_id: string;
           kind: string;
+          matched_batch_id: string | null;
           notes: string | null;
           posted_on: string;
           purchase_id: string | null;
@@ -216,6 +231,7 @@ export type Database = {
           installment_number?: number | null;
           invoice_id: string;
           kind: string;
+          matched_batch_id?: string | null;
           notes?: string | null;
           posted_on: string;
           purchase_id?: string | null;
@@ -237,6 +253,7 @@ export type Database = {
           installment_number?: number | null;
           invoice_id?: string;
           kind?: string;
+          matched_batch_id?: string | null;
           notes?: string | null;
           posted_on?: string;
           purchase_id?: string | null;
@@ -245,6 +262,13 @@ export type Database = {
           user_modified_at?: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: "card_transactions_card_id_user_id_fkey";
+            columns: ["card_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "card_limits";
+            referencedColumns: ["card_id", "user_id"];
+          },
           {
             foreignKeyName: "card_transactions_card_id_user_id_fkey";
             columns: ["card_id", "user_id"];
@@ -271,6 +295,20 @@ export type Database = {
             columns: ["invoice_id", "user_id"];
             isOneToOne: false;
             referencedRelation: "card_invoices";
+            referencedColumns: ["id", "user_id"];
+          },
+          {
+            foreignKeyName: "card_transactions_invoice_id_user_id_fkey";
+            columns: ["invoice_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "invoice_totals";
+            referencedColumns: ["invoice_id", "user_id"];
+          },
+          {
+            foreignKeyName: "card_transactions_matched_batch_id_user_id_fkey";
+            columns: ["matched_batch_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "import_batches";
             referencedColumns: ["id", "user_id"];
           },
           {
@@ -537,6 +575,13 @@ export type Database = {
             foreignKeyName: "import_batches_card_id_user_id_fkey";
             columns: ["card_id", "user_id"];
             isOneToOne: false;
+            referencedRelation: "card_limits";
+            referencedColumns: ["card_id", "user_id"];
+          },
+          {
+            foreignKeyName: "import_batches_card_id_user_id_fkey";
+            columns: ["card_id", "user_id"];
+            isOneToOne: false;
             referencedRelation: "cards";
             referencedColumns: ["id", "user_id"];
           },
@@ -658,6 +703,13 @@ export type Database = {
             referencedColumns: ["id", "user_id"];
           },
           {
+            foreignKeyName: "transactions_card_invoice_id_user_id_fkey";
+            columns: ["card_invoice_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "invoice_totals";
+            referencedColumns: ["invoice_id", "user_id"];
+          },
+          {
             foreignKeyName: "transactions_category_id_user_id_fkey";
             columns: ["category_id", "user_id"];
             isOneToOne: false;
@@ -704,70 +756,111 @@ export type Database = {
         ComputedFields: never;
         Relationships: [];
       };
-      monthly_account_summary: {
+      card_limits: {
         Row: {
-          account_id: string;
-          category_id: string | null;
-          month: string | null;
-          status: string;
-          total_cents: number | null;
-          transaction_count: number | null;
-          type: string;
+          available_cents: number | null;
+          card_id: string;
+          limit_cents: number;
+          used_cents: number | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
+      invoice_totals: {
+        Row: {
+          card_id: string;
+          charges_cents: number | null;
+          closing_date: string;
+          due_date: string;
+          invoice_id: string;
+          open_cents: number | null;
+          payments_cents: number | null;
+          previous_balance_cents: number | null;
+          reference_month: string;
+          status: string | null;
+          total_due_cents: number | null;
           user_id: string;
         };
         ComputedFields: never;
         Relationships: [
           {
-            foreignKeyName: "transactions_account_id_user_id_fkey";
-            columns: ["account_id", "user_id"];
+            foreignKeyName: "card_invoices_card_id_user_id_fkey";
+            columns: ["card_id", "user_id"];
             isOneToOne: false;
-            referencedRelation: "account_balances";
-            referencedColumns: ["account_id", "user_id"];
+            referencedRelation: "card_limits";
+            referencedColumns: ["card_id", "user_id"];
           },
           {
-            foreignKeyName: "transactions_account_id_user_id_fkey";
-            columns: ["account_id", "user_id"];
+            foreignKeyName: "card_invoices_card_id_user_id_fkey";
+            columns: ["card_id", "user_id"];
             isOneToOne: false;
-            referencedRelation: "accounts";
-            referencedColumns: ["id", "user_id"];
-          },
-          {
-            foreignKeyName: "transactions_category_id_user_id_fkey";
-            columns: ["category_id", "user_id"];
-            isOneToOne: false;
-            referencedRelation: "categories";
+            referencedRelation: "cards";
             referencedColumns: ["id", "user_id"];
           },
         ];
+      };
+      monthly_account_summary: {
+        Row: {
+          account_id: string | null;
+          card_id: string | null;
+          category_id: string | null;
+          month: string | null;
+          status: string | null;
+          total_cents: number | null;
+          transaction_count: number | null;
+          type: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [];
       };
       monthly_summary: {
         Row: {
           category_id: string | null;
           month: string | null;
-          status: string;
+          status: string | null;
           total_cents: number | null;
           transaction_count: number | null;
-          type: string;
-          user_id: string;
+          type: string | null;
+          user_id: string | null;
         };
         ComputedFields: never;
-        Relationships: [
-          {
-            foreignKeyName: "transactions_category_id_user_id_fkey";
-            columns: ["category_id", "user_id"];
-            isOneToOne: false;
-            referencedRelation: "categories";
-            referencedColumns: ["id", "user_id"];
-          },
-        ];
+        Relationships: [];
       };
     };
     Functions: {
+      app_today: { Args: Record<PropertyKey, never>; Returns: string };
       balance_history: {
         Args: { p_account_id?: string; p_first_month: string; p_last_month: string };
         Returns: {
           balance_cents: number;
           month: string;
+        }[];
+      };
+      cancel_card_purchase: {
+        Args: { p_purchase_id: string };
+        Returns: {
+          kept: number;
+          removed: number;
+        }[];
+      };
+      card_reference_month_for: { Args: { p_card_id: string; p_date: string }; Returns: string };
+      confirm_card_import: {
+        Args: {
+          p_card_id: string;
+          p_file_name: string;
+          p_file_sha256: string;
+          p_file_type: string;
+          p_invoice_month: string;
+          p_rows: Json;
+          p_rows_total: number;
+        };
+        Returns: {
+          batch_id: string;
+          created: number;
+          linked: number;
+          skipped: number;
         }[];
       };
       confirm_import: {
@@ -781,6 +874,32 @@ export type Database = {
         };
         Returns: string;
       };
+      create_card_purchase: {
+        Args: {
+          p_card_id: string;
+          p_category_id: string;
+          p_description: string;
+          p_installment_count: number;
+          p_notes?: string;
+          p_purchase_date: string;
+          p_total_cents: number;
+        };
+        Returns: string;
+      };
+      create_purchase_installments: { Args: { p_purchase_id: string }; Returns: undefined };
+      delete_card_purchase: { Args: { p_purchase_id: string }; Returns: undefined };
+      ensure_card_invoice: {
+        Args: { p_card_id: string; p_reference_month: string };
+        Returns: string;
+      };
+      invoice_default_dates: {
+        Args: { p_closing_day: number; p_due_day: number; p_reference_month: string };
+        Returns: {
+          closing_date: string;
+          due_date: string;
+        }[];
+      };
+      invoice_is_closed: { Args: { p_invoice_id: string }; Returns: boolean };
       remove_kept_import_rows: { Args: { p_batch_id: string }; Returns: number };
       undo_import: {
         Args: { p_batch_id: string };
@@ -788,6 +907,19 @@ export type Database = {
           kept: number;
           removed: number;
         }[];
+      };
+      update_card_purchase: {
+        Args: {
+          p_card_id: string;
+          p_category_id: string;
+          p_description: string;
+          p_installment_count: number;
+          p_notes?: string;
+          p_purchase_date: string;
+          p_purchase_id: string;
+          p_total_cents: number;
+        };
+        Returns: undefined;
       };
     };
     Enums: {

@@ -32,11 +32,13 @@ type RecordActionsProps = {
   savedMessage: string;
   /** O formulário de edição; chame onSaved depois de salvar. */
   renderForm: (onSaved: () => void) => ReactNode;
+  /** Botões extras antes de Editar (ex.: concluir a meta). */
+  leading?: ReactNode;
 };
 
 /**
  * Editar, arquivar, reativar e excluir um registro com histórico (conta,
- * cartão). Arquivar e excluir pedem confirmação antes.
+ * cartão, meta). Arquivar e excluir pedem confirmação antes.
  */
 export function RecordActions(props: RecordActionsProps) {
   const router = useRouter();
@@ -71,6 +73,7 @@ export function RecordActions(props: RecordActionsProps) {
         {feedback ? <FormMessage tone={feedback.tone}>{feedback.text}</FormMessage> : null}
       </div>
       <div className="flex flex-wrap gap-2">
+        {props.leading}
         <Button
           variant="secondary"
           size="lg"

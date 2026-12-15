@@ -33,7 +33,7 @@ type LineSheetProps = {
   actions: DangerAction[];
 };
 
-/** Uma linha da fatura que abre uma folha para editar, cancelar ou excluir. */
+/** Uma linha de lista (fatura, meta) que abre uma folha para editar, cancelar ou excluir. */
 export function LineSheet({ row, label, title, description, children, actions }: LineSheetProps) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);

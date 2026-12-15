@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/dates";
 import { initialFormState } from "@/lib/forms/form-state";
 import { saveInvoiceDatesAction } from "../purchase-actions";
-import { useSaved } from "./use-saved";
+import { useSaved } from "@/components/shared/use-saved";
 
 type InvoiceDatesFormProps = { invoiceId: string; closingDate: string; dueDate: string };
 

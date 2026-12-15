@@ -344,3 +344,17 @@ O mesmo assistente de `/importar` recebe extratos de conta ou de cartão ("Extra
 ### D-64 — Fatura ainda sem lançamentos
 
 A fatura de um mês sem nenhum lançamento não é gravada; a tela a calcula com as mesmas contas da view `invoice_totals` (saldo levado das anteriores, valor em aberto considerando todos os pagamentos do cartão). Por isso "Pagar fatura" e "Corrigir datas" só aparecem quando a fatura já existe no banco.
+
+## Decisões da Fase 11 (15/12/2026)
+
+### D-65 — Progresso da meta calculado no banco
+
+A view `goal_progress` (security_invoker) soma aportes e retiradas de cada meta e devolve o valor acumulado e o progresso com uma casa decimal. O percentual não é limitado a 100%: uma meta pode passar do valor desejado ("125,0%"); só a barra para em 100%. Os aportes não estão ligados a contas bancárias (a tabela não tem conta) e não alteram saldos: registram quanto foi separado para a meta.
+
+### D-66 — Quanto guardar por mês
+
+"Por mês" = o que falta dividido pelos meses até a data limite, arredondado para cima no centavo. O mês atual conta; o mês da data limite conta se o dia ainda não passou; mínimo de 1 mês. Sem data limite, não há valor mensal. Com a data vencida e a meta não atingida, a situação é "atrasada".
+
+### D-67 — Concluir, arquivar e reativar
+
+Quando a meta atinge o valor, a tela oferece "Concluir meta" (arquivada com motivo "concluída"); "Arquivar" em qualquer momento usa o motivo "cancelada". Metas concluídas e arquivadas ficam em grupos separados na lista e podem ser reativadas. O gatilho `guard_archived_goal` impede registrar, editar ou excluir aportes de meta arquivada, estendendo F2 ("registrar ou editar") também à exclusão, para o histórico de uma meta concluída não mudar; a exclusão em cascata da conta do usuário continua funcionando. Meta com aportes não pode ser excluída (a chave estrangeira impede): a tela orienta a arquivar.

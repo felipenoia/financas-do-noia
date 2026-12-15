@@ -36,8 +36,8 @@ export type MonthTotals = {
  */
 export function toSummaryRow(raw: {
   month: string | null;
-  type: string;
-  status: string;
+  type: string | null;
+  status: string | null;
   category_id: string | null;
   total_cents: number | null;
 }): SummaryRow | null {

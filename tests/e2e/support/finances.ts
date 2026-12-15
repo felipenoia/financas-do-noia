@@ -105,3 +105,18 @@ export async function seedFinances(user: TestUser) {
   ]);
   return { month, previous };
 }
+
+/** Cria uma conta de teste pelo próprio usuário e devolve o id. */
+export async function seedAccount(user: TestUser, name = "Conta de teste") {
+  const rest = await restAsUser(user);
+  const [account] = await rest.insert("accounts", [
+    {
+      name,
+      type: "checking",
+      initial_balance_cents: 0,
+      initial_balance_date: day(currentMonthKey(), 1),
+    },
+  ]);
+  if (!account) throw new Error("Conta de teste não criada");
+  return account.id;
+}

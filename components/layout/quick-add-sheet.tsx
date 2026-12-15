@@ -1,7 +1,9 @@
 "use client";
 
-import { Construction } from "lucide-react";
-import type { ReactElement } from "react";
+import { usePathname } from "next/navigation";
+import { useState, useTransition, type ReactElement } from "react";
+import { FormMessage } from "@/components/shared/form-message";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Sheet,
   SheetContent,
@@ -10,6 +12,9 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { TransactionForm } from "@/features/transactions/components/transaction-form";
+import { loadTransactionFormOptionsAction } from "@/features/transactions/options-action";
+import type { TransactionFormOptions } from "@/features/transactions/queries";
 
 type QuickAddSheetProps = {
   /** Botão que abre a folha (o "+" no celular ou "Novo lançamento" no computador). */
@@ -17,27 +22,62 @@ type QuickAddSheetProps = {
   side: "bottom" | "right";
 };
 
-// Folha de lançamento rápido (seção 8 do planejamento). O formulário de despesa,
-// receita e transferência é implementado na Fase 6; até lá a folha informa isso,
-// sem simular gravação.
+type OptionsState =
+  | { status: "idle" | "loading" }
+  | { status: "ready"; options: TransactionFormOptions }
+  | { status: "error"; message: string };
+
+// Folha de lançamento rápido (seção 8 do planejamento). Contas e categorias são
+// carregadas a cada abertura, para refletir o que acabou de ser cadastrado.
+// Transferências entram com as contas bancárias, na Fase 7.
 export function QuickAddSheet({ trigger, side }: QuickAddSheetProps) {
+  const [open, setOpen] = useState(false);
+  const [optionsState, setOptionsState] = useState<OptionsState>({ status: "idle" });
+  const [, startTransition] = useTransition();
+  const pathname = usePathname();
+
+  // Fecha a folha ao navegar (ex.: link "Cadastrar conta" dentro dela).
+  const [lastPathname, setLastPathname] = useState(pathname);
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
+    setOpen(false);
+  }
+
+  function handleOpenChange(next: boolean) {
+    setOpen(next);
+    if (!next) return;
+    setOptionsState({ status: "loading" });
+    startTransition(async () => {
+      const result = await loadTransactionFormOptionsAction();
+      setOptionsState(
+        result.ok
+          ? { status: "ready", options: result.options }
+          : { status: "error", message: result.message },
+      );
+    });
+  }
+
   return (
-    <Sheet>
+    <Sheet open={open} onOpenChange={handleOpenChange}>
       <SheetTrigger render={trigger} />
-      <SheetContent side={side}>
+      <SheetContent side={side} className="max-h-[92dvh] overflow-y-auto">
         <SheetHeader>
           <SheetTitle>Novo lançamento</SheetTitle>
-          <SheetDescription>Registre uma despesa, receita ou transferência.</SheetDescription>
+          <SheetDescription>Registre uma despesa ou receita.</SheetDescription>
         </SheetHeader>
-        <div className="mx-4 mb-6 flex items-start gap-3 rounded-xl border border-dashed p-4">
-          <Construction
-            className="mt-0.5 size-5 shrink-0 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <p className="text-sm text-muted-foreground">
-            O lançamento rápido será ativado na etapa de receitas e despesas. Por enquanto, nenhum
-            valor pode ser registrado.
-          </p>
+        <div className="px-4 pb-6">
+          {optionsState.status === "ready" ? (
+            <TransactionForm options={optionsState.options} />
+          ) : optionsState.status === "error" ? (
+            <FormMessage tone="error">{optionsState.message}</FormMessage>
+          ) : (
+            <div aria-busy="true" aria-label="Carregando" className="flex flex-col gap-4">
+              <Skeleton className="h-11 rounded-xl" />
+              <Skeleton className="h-14 rounded-xl" />
+              <Skeleton className="h-11 rounded-lg" />
+              <Skeleton className="h-11 rounded-lg" />
+            </div>
+          )}
         </div>
       </SheetContent>
     </Sheet>

@@ -5,12 +5,12 @@ import { Suspense } from "react";
 import { navItems } from "@/components/layout/nav-items";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
+import { PeriodNav } from "@/components/shared/period-nav";
 import { SectionCard } from "@/components/shared/section-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BillsList } from "@/features/dashboard/components/bills-list";
 import { CategoryBreakdown } from "@/features/dashboard/components/category-breakdown";
 import { IncomeExpenseChart } from "@/features/dashboard/components/income-expense-chart";
-import { PeriodNav } from "@/features/dashboard/components/period-nav";
 import { RecentTransactions } from "@/features/dashboard/components/recent-transactions";
 import { SummaryCards } from "@/features/dashboard/components/summary-cards";
 import { CHART_MONTHS, getDashboardData } from "@/features/dashboard/queries";
@@ -53,7 +53,7 @@ async function Dashboard({ searchParams }: DashboardPageProps) {
     <PageHeader
       title={navItems.dashboard.label}
       description="Visão geral do seu dinheiro no mês."
-      actions={<PeriodNav month={month} currentMonth={currentMonth} />}
+      actions={<PeriodNav month={month} currentMonth={currentMonth} basePath="/painel" />}
     />
   );
 

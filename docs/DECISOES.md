@@ -207,3 +207,29 @@ O mês escolhido vai na URL (`/painel?mes=2026-11`). Mês inválido volta ao mê
 ### D-37 — Gráfico com shadcn/ui chart e Recharts 3.11.3
 
 O componente `chart` do shadcn/ui foi adicionado com Recharts 3.11.3 (versão do planejamento; o shadcn sugeria 3.8.0). O original injetava as cores com `dangerouslySetInnerHTML`, proibido pela regra `react/no-danger`; foi ajustado para passar as cores como variáveis CSS no `style`. As cores do gráfico são as da identidade visual (verde claro e #F18B8B); a legenda e o tooltip nomeiam cada série e há uma tabela equivalente para leitores de tela.
+
+## Decisões da Fase 6 (15/12/2026)
+
+### D-38 — Cadastro mínimo de conta na Fase 6 (aprovada em 15/12/2026)
+
+Opção escolhida: "Cadastro simples de conta já". Para lançar receitas e despesas é preciso uma conta, e o cadastro completo é da Fase 7. A Fase 6 inclui só criar e listar contas (banco, nome, tipo, saldo inicial e data). Edição, arquivamento, saldo por conta e transferências continuam na Fase 7.
+
+### D-39 — Tipo da categoria não muda
+
+Depois de criada, uma categoria não troca entre receita e despesa: isso deixaria movimentações antigas com categoria do tipo errado. A interface não oferece a troca e o gatilho `prevent_category_kind_change` recusa no banco. Categorias padrão podem ser renomeadas, recoloridas e arquivadas, mas não excluídas. Personalizadas só podem ser excluídas sem movimentações (a FK impede); com movimentações, o caminho é arquivar.
+
+### D-40 — Lançamento rápido em 3 toques
+
+O "+" abre a folha com o valor já focado, tipo despesa, situação paga, data de hoje (São Paulo), a primeira conta e a categoria "Outros" (ou "Outras receitas"). Descrição vazia vira o nome da categoria. Assim uma despesa é registrada com "+", o valor e "Registrar despesa".
+
+### D-41 — Opções da folha carregadas ao abrir
+
+A folha de lançamento fica no layout. Contas e categorias são lidas por uma Server Action de leitura a cada abertura, para refletir na hora o que acabou de ser cadastrado, sem buscar esses dados em todas as páginas.
+
+### D-42 — Campo de data nativo
+
+As datas dos formulários usam o seletor nativo do navegador (`type="date"`), que no celular abre o calendário do sistema. O formato exibido segue o idioma do aparelho: em português aparece DD/MM/AAAA. O valor enviado ao servidor é sempre AAAA-MM-DD. Nas capturas automáticas, o navegador de teste roda em inglês e mostra MM/DD/AAAA.
+
+### D-43 — Formulários sem React Hook Form e avisos na própria tela
+
+Mantida a abordagem da D-25: formulários com Server Actions e `useActionState`, validação com Zod no servidor e erros ao lado de cada campo. As mensagens de sucesso e erro de ações de lista (excluir, marcar como paga, arquivar) aparecem numa região anunciada a leitores de tela no topo da lista, sem biblioteca de notificações.

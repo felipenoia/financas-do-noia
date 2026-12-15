@@ -1,24 +1,48 @@
 # Status do projeto — Finanças do Noia
 
-Última atualização: 15/12/2026 (Fase 5 aprovada).
+Última atualização: 15/12/2026 (entrega da Fase 6).
 
 ## Fases
 
-| Fase | Nome                                  | Status               |
-| ---- | ------------------------------------- | -------------------- |
-| 1    | Planejamento e arquitetura            | Concluída e aprovada |
-| 2    | Configuração do projeto               | Concluída e aprovada |
-| 3    | Identidade visual e layout responsivo | Concluída e aprovada |
-| 4    | Banco de dados e autenticação         | Concluída e aprovada |
-| 5    | Dashboard                             | Concluída e aprovada |
-| 6    | Receitas e despesas                   | Não iniciada         |
-| 7    | Contas bancárias                      | Não iniciada         |
-| 8    | Importação OFX e CSV                  | Não iniciada         |
-| 9    | Relatórios e gráficos                 | Não iniciada         |
-| 10   | Cartões de crédito                    | Não iniciada         |
-| 11   | Metas financeiras                     | Não iniciada         |
-| 12   | Testes de segurança e funcionamento   | Não iniciada         |
-| 13   | Publicação e configuração de produção | Não iniciada         |
+| Fase | Nome                                  | Status                         |
+| ---- | ------------------------------------- | ------------------------------ |
+| 1    | Planejamento e arquitetura            | Concluída e aprovada           |
+| 2    | Configuração do projeto               | Concluída e aprovada           |
+| 3    | Identidade visual e layout responsivo | Concluída e aprovada           |
+| 4    | Banco de dados e autenticação         | Concluída e aprovada           |
+| 5    | Dashboard                             | Concluída e aprovada           |
+| 6    | Receitas e despesas                   | Entregue, aguardando aprovação |
+| 7    | Contas bancárias                      | Não iniciada                   |
+| 8    | Importação OFX e CSV                  | Não iniciada                   |
+| 9    | Relatórios e gráficos                 | Não iniciada                   |
+| 10   | Cartões de crédito                    | Não iniciada                   |
+| 11   | Metas financeiras                     | Não iniciada                   |
+| 12   | Testes de segurança e funcionamento   | Não iniciada                   |
+| 13   | Publicação e configuração de produção | Não iniciada                   |
+
+## Fase 6 — itens
+
+| Item                                                                | Status    |
+| ------------------------------------------------------------------- | --------- |
+| Lançamento rápido (despesa e receita) em 3 toques                   | Concluído |
+| Lista por dia com filtros (mês, tipo, situação, categoria, conta)   | Concluído |
+| Busca pela descrição e totais do filtro                             | Concluído |
+| Edição, marcar como paga e exclusão com confirmação                 | Concluído |
+| Categorias personalizadas (criar, renomear, cor, arquivar, excluir) | Concluído |
+| Cadastro mínimo de conta (D-38)                                     | Concluído |
+| Transferências                                                      | Fase 7    |
+
+### Validações da Fase 6 (15/12/2026)
+
+| Validação                         | Resultado                         |
+| --------------------------------- | --------------------------------- |
+| Tipos, lint, formatação           | OK, 0 erros e 0 avisos            |
+| Testes unitários (Vitest)         | OK, 81 de 81                      |
+| Testes do banco (pgTAP)           | OK, 90 de 90                      |
+| Testes ponta a ponta (Playwright) | OK, 48 de 48 (8 novos)            |
+| Teste do build com server-only    | OK, build bloqueado como esperado |
+| Build de produção                 | OK                                |
+| Dependências                      | 0 vulnerabilidades                |
 
 ## Fase 5 — itens
 
@@ -186,5 +210,4 @@ Supabase local: PostgreSQL 17.12.
 
 - Recomendado ativar Dependency graph e Dependabot alerts no repositório (gratuito, feito por você no GitHub).
 - Revogar a chave legada HS256 do projeto Supabase: nenhum código do app depende dela (fazer junto com a configuração da nuvem).
-- Ativar o lançamento rápido (folha do "+") na Fase 6.
 - Decisões T1, T3 e T4 e pendências P1 a P8 (ver DECISOES.md e o planejamento).

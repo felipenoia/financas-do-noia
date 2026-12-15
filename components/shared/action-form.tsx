@@ -26,6 +26,8 @@ type ActionFormProps = {
   /** Valores iniciais dos campos (ex.: nome atual no perfil). */
   defaultValues?: Record<string, string>;
   footer?: ReactNode;
+  /** Botão vermelho para ações destrutivas (ex.: excluir a conta). */
+  destructive?: boolean;
 };
 
 /**
@@ -42,6 +44,7 @@ export function ActionForm({
   hideOnSuccess = false,
   defaultValues,
   footer,
+  destructive = false,
 }: ActionFormProps) {
   const [state, formAction, pending] = useActionState(action, initialFormState);
   const fieldErrors = state.status === "error" ? state.fieldErrors : undefined;
@@ -91,6 +94,7 @@ export function ActionForm({
       <Button
         type="submit"
         size="lg"
+        variant={destructive ? "destructive" : "default"}
         className="mt-2 h-11 sm:self-start sm:px-6"
         disabled={pending}
       >

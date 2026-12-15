@@ -459,6 +459,14 @@
     },
   },
 
+  // Edge Function de exclusão de conta (T1, F4). verify_jwt ligado: o Supabase
+  // recusa token inválido ou vencido antes de o código da função rodar.
+  "functions": {
+    "delete-account": {
+      "verify_jwt": true,
+    },
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

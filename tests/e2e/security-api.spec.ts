@@ -3,6 +3,13 @@ import { expect, test } from "@playwright/test";
 import { todayIso } from "@/lib/dates";
 import { signIn } from "./support/auth";
 import {
+  only,
+  PRIVATE_TABLES as TABLES,
+  seedAllTables,
+  type PrivateTable as Table,
+  type SeededUser as Victim,
+} from "./support/finances";
+import {
   anonRequest,
   createConfirmedUser,
   restAsUser,
@@ -17,20 +24,6 @@ import {
 
 type Rest = Awaited<ReturnType<typeof restAsUser>>;
 
-const TABLES = [
-  "profiles",
-  "accounts",
-  "categories",
-  "transactions",
-  "cards",
-  "card_invoices",
-  "card_purchases",
-  "card_transactions",
-  "import_batches",
-  "financial_goals",
-  "goal_contributions",
-] as const;
-
 const VIEWS = [
   "account_balances",
   "monthly_summary",
@@ -39,130 +32,6 @@ const VIEWS = [
   "card_limits",
   "goal_progress",
 ] as const;
-
-type Table = (typeof TABLES)[number];
-
-type Victim = {
-  user: TestUser;
-  rest: Rest;
-  ids: Record<Table, string>;
-};
-
-function only<T>(rows: T[], what: string): T {
-  const [first] = rows;
-  if (!first) throw new Error(`${what} não encontrado`);
-  return first;
-}
-
-/** A cria um conjunto de dados em todas as tabelas, pelo caminho normal (RLS). */
-async function seedVictim(): Promise<Victim> {
-  const user = await createConfirmedUser("Pessoa A");
-  const rest = await restAsUser(user);
-  const today = todayIso();
-
-  const account = only(
-    await rest.insert("accounts", [
-      { name: "Conta secreta A", type: "checking", initial_balance_date: today },
-    ]),
-    "conta",
-  );
-  const category = only(
-    await rest.insert("categories", [{ name: "Categoria secreta A", kind: "expense" }]),
-    "categoria",
-  );
-  const transaction = only(
-    await rest.insert("transactions", [
-      {
-        account_id: account.id,
-        category_id: category.id,
-        type: "expense",
-        amount_cents: 12345,
-        description: "Despesa secreta A",
-        occurred_on: today,
-        status: "paid",
-        paid_on: today,
-      },
-    ]),
-    "movimentação",
-  );
-  const card = only(
-    await rest.insert("cards", [
-      {
-        name: "Cartão secreto A",
-        limit_cents: 500000,
-        closing_day: 10,
-        due_day: 20,
-        payment_account_id: account.id,
-      },
-    ]),
-    "cartão",
-  );
-  const purchaseId = await rest.rpc<string>("create_card_purchase", {
-    p_card_id: card.id,
-    p_category_id: category.id,
-    p_description: "Compra secreta A",
-    p_purchase_date: today,
-    p_total_cents: 30000,
-    p_installment_count: 3,
-  });
-  const goal = only(
-    await rest.insert("financial_goals", [{ name: "Meta secreta A", target_cents: 100000 }]),
-    "meta",
-  );
-  const contribution = only(
-    await rest.insert("goal_contributions", [
-      { goal_id: goal.id, kind: "deposit", amount_cents: 5000, occurred_on: today },
-    ]),
-    "aporte",
-  );
-  const batchId = await rest.rpc<string>("confirm_import", {
-    p_account_id: account.id,
-    p_file_name: "extrato-a.ofx",
-    p_file_type: "ofx",
-    p_file_sha256: "a".repeat(64),
-    p_rows_total: 1,
-    p_rows: [
-      {
-        type: "expense",
-        amount_cents: 999,
-        description: "Importada secreta A",
-        occurred_on: today,
-        category_id: category.id,
-        external_id: "FITID-A-1",
-        dedupe_hash: "b".repeat(64),
-      },
-    ],
-  });
-  const invoice = only(
-    await rest.select<{ id: string }>("card_invoices", `select=id&card_id=eq.${card.id}`),
-    "fatura",
-  );
-  const line = only(
-    await rest.select<{ id: string }>(
-      "card_transactions",
-      `select=id&purchase_id=eq.${purchaseId}`,
-    ),
-    "parcela",
-  );
-
-  return {
-    user,
-    rest,
-    ids: {
-      profiles: user.id,
-      accounts: account.id,
-      categories: category.id,
-      transactions: transaction.id,
-      cards: card.id,
-      card_invoices: invoice.id,
-      card_purchases: purchaseId,
-      card_transactions: line.id,
-      import_batches: batchId,
-      financial_goals: goal.id,
-      goal_contributions: contribution.id,
-    },
-  };
-}
 
 /** Tudo o que A enxerga, para comparar antes e depois dos ataques. */
 async function snapshot(victim: Victim) {
@@ -225,7 +94,7 @@ test.describe("Ataques diretos à API com dois usuários", () => {
   let before: string;
 
   test.beforeAll(async () => {
-    victim = await seedVictim();
+    victim = await seedAllTables(await createConfirmedUser("Pessoa A"));
     before = await snapshot(victim);
     attacker = await createConfirmedUser("Pessoa B");
     rest = await restAsUser(attacker);

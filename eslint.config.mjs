@@ -50,8 +50,6 @@ const eslintConfig = defineConfig([
     "test-results/**",
     "blob-report/**",
     "supabase/.temp/**",
-    // Edge Functions rodam em Deno e terão configuração própria (Fase 4).
-    "supabase/functions/**",
   ]),
 ]);
 

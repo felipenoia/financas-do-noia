@@ -171,3 +171,35 @@ export function anonRequest(method: string, path: string, body?: unknown, token?
   if (token) headers.Authorization = `Bearer ${token}`;
   return rawRequest(`${API_URL}${path}`, method, headers, body);
 }
+
+/**
+ * Leitura com a chave secreta LOCAL (ignora o RLS), só para os testes
+ * conferirem o que sobrou no banco depois de uma exclusão de conta.
+ */
+export async function adminSelect(table: string, query: string): Promise<unknown[]> {
+  const { API_URL, SECRET_KEY } = localStatus();
+  const response = await fetch(`${API_URL}/rest/v1/${table}?${query}`, {
+    headers: { apikey: SECRET_KEY, Authorization: `Bearer ${SECRET_KEY}` },
+  });
+  if (!response.ok) throw new Error(`Falha ao ler ${table}: ${response.status}`);
+  return (await response.json()) as unknown[];
+}
+
+/** Login direto na API de autenticação, devolvendo os dois tokens. */
+export async function passwordLogin(email: string, password: string) {
+  const response = await anonRequest("POST", "/auth/v1/token?grant_type=password", {
+    email,
+    password,
+  });
+  const body = response.body as { access_token?: string; refresh_token?: string } | null;
+  return {
+    status: response.status,
+    accessToken: body?.access_token,
+    refreshToken: body?.refresh_token,
+  };
+}
+
+/** Chama a Edge Function de exclusão diretamente, como faria um programa qualquer. */
+export function callDeleteFunction(token: string, body: unknown) {
+  return anonRequest("POST", "/functions/v1/delete-account", body, token);
+}

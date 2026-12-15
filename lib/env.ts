@@ -1,5 +1,5 @@
 import "server-only";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 // Variáveis de ambiente lidas só no servidor (nenhuma usa NEXT_PUBLIC_).
 // A validação falha cedo, com mensagem clara, se alguma estiver ausente.

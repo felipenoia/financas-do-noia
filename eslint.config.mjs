@@ -24,10 +24,19 @@ const eslintConfig = defineConfig([
               message:
                 "Não use cliente Supabase no navegador. Use o cliente de servidor (ver docs/ARQUITETURA.md).",
             },
+            {
+              name: "zod",
+              message:
+                "Importe de @/lib/zod, que desliga o código gerado do Zod (a CSP não libera eval).",
+            },
           ],
         },
       ],
     },
+  },
+  {
+    files: ["lib/zod.ts"],
+    rules: { "no-restricted-imports": "off" },
   },
   // Desliga regras de estilo que conflitam com o Prettier (deve vir por último).
   prettier,

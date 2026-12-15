@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { amount, isoDate, optionalIsoDate } from "@/features/transactions/schemas";
 
 // Metas financeiras (Fase 11): meta, aporte e retirada (R1, F2).

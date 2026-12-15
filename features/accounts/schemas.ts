@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { toIsoDate } from "@/lib/dates";
 import { MAX_AMOUNT_CENTS, parseAmountToCents } from "@/lib/money";
 

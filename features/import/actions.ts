@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { GENERIC_ERROR } from "@/features/auth/errors";
 import { SESSION_EXPIRED_MESSAGE } from "@/lib/auth/session";
 import { createSupabaseServerClient } from "@/lib/supabase/server";

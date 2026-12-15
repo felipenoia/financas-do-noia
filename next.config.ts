@@ -1,8 +1,15 @@
 import type { NextConfig } from "next";
+import { STATIC_SECURITY_HEADERS } from "./lib/security/headers";
 
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  poweredByHeader: false,
+  // Cabeçalhos de segurança fixos em toda resposta; a CSP, que muda a cada
+  // requisição por causa do nonce, é aplicada no proxy (Fase 12).
+  async headers() {
+    return [{ source: "/:path*", headers: [...STATIC_SECURITY_HEADERS] }];
+  },
   partialPrefetching: true,
   experimental: {
     serverActions: {

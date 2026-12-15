@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { isIsoDate } from "@/lib/dates";
 import { MAX_AMOUNT_CENTS } from "@/lib/money";
 import { MAX_DESCRIPTION_LENGTH } from "./normalize";
